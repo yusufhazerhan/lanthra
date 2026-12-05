@@ -1,0 +1,3 @@
+#!/bin/sh
+# Lanthra: see scripts/hooks/pre-commit.mjs
+exec node scripts/hooks/pre-commit.mjs

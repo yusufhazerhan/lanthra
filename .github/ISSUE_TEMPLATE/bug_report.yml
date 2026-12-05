@@ -1,0 +1,32 @@
+name: Something does not work
+description: Lanthra missed a problem, showed the wrong thing, or would not install.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: Plain words are fine. You do not need to know the code.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we see it ourselves?
+      description: The steps, or the example app and bug switch (H1, Y2, …) that shows it.
+  - type: input
+    id: version
+    attributes:
+      label: Lanthra version
+      description: The output of `npx lanthra --version`.
+  - type: dropdown
+    id: stack
+    attributes:
+      label: Your app
+      options: [Next.js, Node.js server, React Native / Expo, Other]
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of `npx lanthra doctor`
+      description: Check it for anything private before you paste it.
+      render: text

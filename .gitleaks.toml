@@ -1,0 +1,11 @@
+# Secret scanning rules (gitleaks). The default rules, plus the fake keys that the scrubber tests
+# feed in on purpose to check they are removed before anything is stored.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Fake keys in the scrubber and leak tests"
+paths = [
+  '''server/internal/ingest/leak_test\.go''',
+  '''server/internal/scrub/pii_test\.go''',
+]

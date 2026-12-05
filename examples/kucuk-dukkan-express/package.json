@@ -1,0 +1,18 @@
+{
+  "name": "kucuk-dukkan-express",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Küçük Dükkân example app: Express 5 + Postgres + plain browser JS (F10.A7).",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env --import @lanthra/node/register server.js",
+    "start": "node --import @lanthra/node/register server.js"
+  },
+  "dependencies": {
+    "@lanthra/browser": "0.1.0",
+    "@lanthra/node": "0.1.0",
+    "express": "5.1.0",
+    "pg": "8.16.3"
+  }
+}

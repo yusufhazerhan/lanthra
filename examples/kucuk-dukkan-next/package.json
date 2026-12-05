@@ -1,0 +1,38 @@
+{
+  "name": "kucuk-dukkan-next",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Küçük Dükkân örnek uygulaması: Next.js + Supabase (docs/16-test-stratejisi.md)",
+  "license": "Apache-2.0",
+  "scripts": {
+    "dev": "next dev --port 3000",
+    "build": "next build",
+    "start": "next start --port 3000",
+    "db:start": "supabase start",
+    "db:stop": "supabase stop",
+    "db:reset": "supabase db reset",
+    "odeme": "node ../ortak/odeme-servisi.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@opentelemetry/api": "1.9.1",
+    "@opentelemetry/api-logs": "0.223.2",
+    "@opentelemetry/instrumentation": "0.223.2",
+    "@opentelemetry/resources": "2.12.1",
+    "@opentelemetry/sdk-logs": "0.223.2",
+    "@opentelemetry/sdk-metrics": "2.12.1",
+    "@opentelemetry/sdk-trace-base": "2.12.1",
+    "@supabase/supabase-js": "2.119.2",
+    "@lanthra/next": "0.1.0",
+    "@vercel/otel": "2.3.0",
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.7",
+    "@types/react": "19.3.3",
+    "supabase": "3.4.0",
+    "typescript": "5.9.3"
+  }
+}

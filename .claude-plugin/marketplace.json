@@ -1,0 +1,14 @@
+{
+  "name": "lanthra",
+  "description": "Lanthra plugin for Claude Code: set up Lanthra and fix what it finds.",
+  "owner": {
+    "name": "Lanthra"
+  },
+  "plugins": [
+    {
+      "name": "lanthra",
+      "source": "./plugin",
+      "description": "See what broke in your app in plain words, hand the fix to Claude, and check it worked."
+    }
+  ]
+}

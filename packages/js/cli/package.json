@@ -1,0 +1,49 @@
+{
+  "name": "lanthra",
+  "version": "0.1.0",
+  "description": "Lanthra command line: init, doctor, dev.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "dependencies": {},
+  "bin": {
+    "lanthra": "bin/lanthra.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "!src/**/*.test.js",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20.9"
+  },
+  "scripts": {
+    "test": "node --test \"src/*.test.js\""
+  },
+  "optionalDependencies": {
+    "@lanthra/server-linux-x64": "0.1.0",
+    "@lanthra/server-linux-arm64": "0.1.0",
+    "@lanthra/server-darwin-x64": "0.1.0",
+    "@lanthra/server-darwin-arm64": "0.1.0",
+    "@lanthra/server-win32-x64": "0.1.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yusufhazerhan/lanthra",
+    "directory": "packages/js/cli"
+  },
+  "homepage": "https://github.com/yusufhazerhan/lanthra#readme",
+  "keywords": [
+    "lanthra",
+    "observability",
+    "opentelemetry",
+    "debugging",
+    "ai-agent",
+    "claude-code",
+    "mcp"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}

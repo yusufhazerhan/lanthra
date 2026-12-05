@@ -1,0 +1,133 @@
+:root {
+  --zemin: #faf7f2;
+  --yuzey: #ffffff;
+  --murekkep: #1c1917;
+  --murekkep-2: #57534e;
+  --cizgi: #e7e0d8;
+  --hata: #be123c;
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--zemin);
+  color: var(--murekkep);
+  font:
+    15px / 1.5 system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
+}
+
+.ust {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  align-items: center;
+  padding: 12px 24px;
+  background: var(--yuzey);
+  border-bottom: 1px solid var(--cizgi);
+}
+
+.ust nav {
+  display: flex;
+  gap: 16px;
+}
+
+.ust a {
+  color: var(--murekkep);
+  text-decoration: none;
+}
+
+.logo {
+  font-weight: 700;
+}
+
+main {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 24px 16px 64px;
+}
+
+.izgara {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+.kart {
+  display: block;
+  padding: 16px;
+  background: var(--yuzey);
+  border: 1px solid var(--cizgi);
+  border-radius: 8px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.kart img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+}
+
+button {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--murekkep);
+  border-radius: 8px;
+  background: var(--murekkep);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button.ikincil {
+  background: var(--yuzey);
+  color: var(--murekkep);
+}
+
+input {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid #cfc5ba;
+  border-radius: 8px;
+  font: inherit;
+  width: 100%;
+}
+
+form {
+  display: grid;
+  gap: 12px;
+  max-width: 360px;
+}
+
+.hata {
+  color: var(--hata);
+}
+
+.ileti {
+  color: var(--murekkep-2);
+}
+
+.satir {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--cizgi);
+}
+
+.duyuru {
+  padding: 24px;
+  margin-bottom: 16px;
+  background: #fff1cc;
+  border-radius: 8px;
+}

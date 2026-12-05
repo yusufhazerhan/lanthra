@@ -1,0 +1,53 @@
+{
+  "name": "@lanthra/next",
+  "version": "0.1.0",
+  "description": "Next.js package for Lanthra: a thin layer over OpenTelemetry; Supabase calls show up as data steps.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "dependencies": {
+    "@lanthra/browser": "0.1.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./client": {
+      "types": "./dist/client.d.ts",
+      "default": "./dist/client.js"
+    }
+  },
+  "peerDependencies": {
+    "next": ">=15",
+    "react": ">=19",
+    "@vercel/otel": "^2.3.0"
+  },
+  "files": [
+    "dist",
+    "src",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepack": "npm run build"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yusufhazerhan/lanthra",
+    "directory": "packages/js/next"
+  },
+  "homepage": "https://github.com/yusufhazerhan/lanthra#readme",
+  "keywords": [
+    "lanthra",
+    "observability",
+    "opentelemetry",
+    "debugging",
+    "ai-agent",
+    "claude-code",
+    "mcp"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}

@@ -1,0 +1,12 @@
+node_modules/
+.expo/
+dist/
+web-build/
+
+# Lanthra local state
+.lanthra/
+
+# Agent files lanthra init writes; each developer gets their own
+.claude/
+.codex/
+.mcp.json

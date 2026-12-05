@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Küçük Dükkân (.NET)</title>
+    <style>
+      body { font: 16px/1.5 system-ui, sans-serif; margin: 0 auto; max-width: 720px; padding: 24px 16px; }
+      ul { list-style: none; padding: 0; display: grid; gap: 12px; }
+      li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px; border: 1px solid #ddd; border-radius: 8px; }
+      button { min-height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #c2410c; background: #fff7ed; cursor: pointer; }
+      #durum { min-height: 1.5em; }
+    </style>
+    <script type="importmap">
+      { "imports": { "@lanthra/browser": "/lanthra-browser.js" } }
+    </script>
+  </head>
+  <body>
+    <h1>Küçük Dükkân</h1>
+    <p id="durum" role="status"></p>
+    <ul id="liste"></ul>
+    <script type="module">
+      import { lanthra } from '@lanthra/browser';
+
+      // ?lanthra=http://host:port points the page at another Lanthra server (tests).
+      const endpoint = new URLSearchParams(location.search).get('lanthra') ?? 'http://localhost:4400';
+      lanthra.init({ project: 'kucuk-dukkan-dotnet', endpoint });
+      const oturum = crypto.randomUUID();
+      const durum = document.getElementById('durum');
+
+      async function yukle() {
+        const r = await fetch('/api/urunler');
+        if (!r.ok) {
+          durum.textContent = 'Ürünler yüklenemedi.';
+          return;
+        }
+        const urunler = await r.json();
+        const liste = document.getElementById('liste');
+        liste.replaceChildren(
+          ...urunler.map((u) => {
+            const li = document.createElement('li');
+            const ad = document.createElement('span');
+            ad.textContent = `${u.ad} · ${u.fiyat} TL`;
+            const b = document.createElement('button');
+            b.textContent = 'Sepete ekle';
+            b.addEventListener('click', async () => {
+              const s = await fetch('/api/sepet', {
+                method: 'POST',
+                headers: { 'content-type': 'application/json', 'x-oturum': oturum },
+                body: JSON.stringify({ urun: u.kimlik }),
+              });
+              durum.textContent = s.ok ? `${u.ad} sepete eklendi.` : 'Sepete eklenemedi.';
+            });
+            li.append(ad, b);
+            return li;
+          }),
+        );
+      }
+      yukle();
+    </script>
+  </body>
+</html>

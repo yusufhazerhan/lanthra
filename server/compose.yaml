@@ -1,0 +1,17 @@
+# Lanthra'yı compose ile çalıştırmak için tek servislik parça (F1.21).
+# Kendi compose dosyana `lanthra` servisini kopyalayabilir ya da: docker compose -f server/compose.yaml up -d
+services:
+  lanthra:
+    build: .
+    image: lanthra/lanthra
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:4400:4400" # panel, API, MCP, OTLP/HTTP
+      - "127.0.0.1:4318:4318" # standart OTLP/HTTP portu
+    volumes:
+      - lanthra-data:/data
+    environment:
+      LANTHRA_PROJECT: varsayilan
+
+volumes:
+  lanthra-data:

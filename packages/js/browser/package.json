@@ -1,0 +1,43 @@
+{
+  "name": "@lanthra/browser",
+  "version": "0.1.0",
+  "description": "Browser package for Lanthra: clicks, screens, errors and traceparent.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "dependencies": {},
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src",
+    "README.md"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepack": "npm run build"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yusufhazerhan/lanthra",
+    "directory": "packages/js/browser"
+  },
+  "homepage": "https://github.com/yusufhazerhan/lanthra#readme",
+  "keywords": [
+    "lanthra",
+    "observability",
+    "opentelemetry",
+    "debugging",
+    "ai-agent",
+    "claude-code",
+    "mcp"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}

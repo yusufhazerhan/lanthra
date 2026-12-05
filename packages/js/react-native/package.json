@@ -1,0 +1,61 @@
+{
+  "name": "@lanthra/react-native",
+  "version": "0.1.0",
+  "description": "React Native and Expo package for Lanthra: screens, touches, requests and errors from the phone, linked to your server's traces.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "dependencies": {},
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./expo-router": {
+      "types": "./dist/expo-router.d.ts",
+      "default": "./dist/expo-router.js"
+    }
+  },
+  "peerDependencies": {
+    "react": ">=18",
+    "react-native": ">=0.74",
+    "expo-router": ">=3"
+  },
+  "peerDependenciesMeta": {
+    "react-native": {
+      "optional": true
+    },
+    "expo-router": {
+      "optional": true
+    }
+  },
+  "files": [
+    "dist",
+    "src",
+    "README.md"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepack": "npm run build"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yusufhazerhan/lanthra",
+    "directory": "packages/js/react-native"
+  },
+  "homepage": "https://github.com/yusufhazerhan/lanthra#readme",
+  "keywords": [
+    "lanthra",
+    "react-native",
+    "expo",
+    "observability",
+    "debugging",
+    "ai-agent",
+    "claude-code",
+    "mcp"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}

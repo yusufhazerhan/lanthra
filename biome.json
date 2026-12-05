@@ -1,0 +1,40 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.9/schema.json",
+  "files": {
+    "includes": [
+      "**",
+      "!**/node_modules",
+      "!**/.next",
+      "!**/dist",
+      "!**/obj",
+      "!examples/*/bin",
+      "!design",
+      "!.impeccable",
+      "!site",
+      "!docs",
+      "!**/*.md",
+      "!**/*.svg",
+      "!**/next-env.d.ts",
+      "!**/testdata",
+      "!**/*.svelte",
+      "!ui/.svelte-kit",
+      "!ui/build",
+      "!server/internal/web/dist",
+      "!**/supabase/.temp"
+    ]
+  },
+  "formatter": { "indentStyle": "space", "indentWidth": 2, "lineWidth": 100 },
+  "linter": { "enabled": true },
+  "javascript": { "formatter": { "quoteStyle": "single", "semicolons": "always" } },
+  "overrides": [
+    {
+      "includes": ["examples/**"],
+      "linter": {
+        "rules": {
+          "performance": { "noImgElement": "off" },
+          "suspicious": { "noArrayIndexKey": "off" }
+        }
+      }
+    }
+  ]
+}

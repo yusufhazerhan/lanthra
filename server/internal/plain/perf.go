@@ -1,0 +1,66 @@
+package plain
+
+// Plain-language texts for slowness issues (F8.11, docs/08 §4–5). Performance occurrences pick
+// their rule themselves (issues.DerivePerf), so these rules never match by message; Render finds
+// them by id. Vars: sayi (repeat count), sure (measured), esik (threshold), each with _tr/_en.
+
+func never(Input) (map[string]string, bool) { return nil, false }
+
+var perfRules = []rule{
+	{id: "tekrar_sorgu", confidence: "kesin", match: never,
+		tr: Text{Title: "Aynı sorgu art arda {sayi} kez çalışıyor",
+			What:  "{yer} sırasında veritabanına aynı soru {sayi} kez ayrı ayrı soruldu; toplam {sure} sürdü.",
+			Cause: "Bir liste için her satırın verisi ayrı bir sorguyla çekiliyor olabilir (N+1). Liste büyüdükçe bu adım yavaşlar.",
+			Hint:  "Aynı sorgu tek istekte {sayi} kez çalıştı ({sure}). Tekrarlanan sorguları tek bir sorguda birleştir (ilişkili veriyi birlikte seç ya da `in` ile toplu çek). Sonuç ve davranış aynı kalmalı; Lanthra düzeltmeden sonra tekrar sayısının düştüğünü gerçek kullanımdan doğrular."},
+		en: Text{Title: "The same query runs {sayi} times in a row",
+			What:  "During {yer}, the database was asked the same thing {sayi} separate times; together it took {sure}.",
+			Cause: "Each row of a list may be loaded with its own query (N+1). The step gets slower as the list grows.",
+			Hint:  "The same query ran {sayi} times in one request ({sure}). Combine the repeated queries into one (select the related data together, or batch with `in`). Results and behaviour must stay the same; Lanthra verifies from real use that the repeats are gone."}},
+	{id: "tekrar_cagri", confidence: "kesin", match: never,
+		tr: Text{Title: "Aynı servise art arda {sayi} kez gidiliyor",
+			What:  "{yer} sırasında aynı dış servise {sayi} ayrı çağrı yapıldı; toplam {sure} sürdü.",
+			Cause: "Bir döngü her öğe için servise ayrı istek gönderiyor olabilir.",
+			Hint:  "Aynı dış adrese tek istekte {sayi} çağrı gitti ({sure}). Mümkünse toplu uç noktayı kullan, sonuçları önbelleğe al ya da çağrıları paralel yap; davranış değişmemeli."},
+		en: Text{Title: "The same service is called {sayi} times in a row",
+			What:  "During {yer}, the same external service was called {sayi} separate times; together it took {sure}.",
+			Cause: "A loop may send a separate request to the service for each item.",
+			Hint:  "{sayi} calls went to the same external address in one request ({sure}). Use a batch endpoint if there is one, cache results, or run the calls in parallel; behaviour must not change."}},
+	{id: "yavas_sorgu", confidence: "kesin", match: never,
+		tr: Text{Title: "Bir veritabanı sorgusu yavaş",
+			What:  "{yer} {sure} sürdü; bu tür bir sorgu için beklenen en çok {esik}.",
+			Cause: "Sorgu çok fazla satır tarıyor olabilir (eksik dizin), gereğinden çok veri seçiyor olabilir ya da veritabanı uzakta/yüklü olabilir.",
+			Hint:  "Sorgu {sure} sürdü (eşik {esik}). Sorgunun ne seçtiğine ve hangi koşulla süzdüğüne bak: gereksiz sütunları çıkar, sayfalama ekle, süzülen sütunda dizin yoksa öner. Sonuç kümesi aynı kalmalı."},
+		en: Text{Title: "A database query is slow",
+			What:  "{yer} took {sure}; a query like this should take at most {esik}.",
+			Cause: "The query may scan too many rows (a missing index), select more data than needed, or the database may be far away or busy.",
+			Hint:  "The query took {sure} (threshold {esik}). Look at what it selects and how it filters: drop unneeded columns, add pagination, suggest an index on the filtered column if there is none. The result set must stay the same."}},
+	{id: "yavas_istek", confidence: "kesin", match: never,
+		tr: Text{Title: "Bir istek yavaş yanıt veriyor",
+			What:  "{yer} {sure} sürdü; bir istek için beklenen en çok {esik}.",
+			Cause: "İstek gereğinden büyük yanıt üretiyor ya da ölçülmeyen ağır bir işi sırayla yapıyor olabilir.",
+			Hint:  "İstek {sure} sürdü (eşik {esik}) ve zamanın çoğu ölçülen bir alt adımda geçmiyor. Yanıtın boyutuna (sayfalama, gereksiz alanlar) ve işleyicideki ağır işlere bak; birbirini beklemeyen işleri paralel yap."},
+		en: Text{Title: "A request answers slowly",
+			What:  "{yer} took {sure}; a request should take at most {esik}.",
+			Cause: "The request may build a larger response than needed, or do heavy unmeasured work one step after another.",
+			Hint:  "The request took {sure} (threshold {esik}) and most of the time is not in a measured sub-step. Look at the response size (pagination, unneeded fields) and heavy work in the handler; run independent work in parallel."}},
+	{id: "yavas_dis", confidence: "kesin", match: never,
+		tr: Text{Title: "Bir dış servis geç yanıt veriyor",
+			What:  "{yer} {sure} sürdü; bir dış servis için beklenen en çok {esik}.",
+			Cause: "Karşı taraf yavaş olabilir; uygulama bu süreyi kullanıcıya hissettiriyor.",
+			Hint:  "Dış çağrı {sure} sürdü (eşik {esik}). Bu süre senin kodunda değil ama kullanıcı bekliyor: makul bir zaman aşımı ekle, mümkünse sonucu önbelleğe al ya da işi kullanıcıyı bekletmeden arka plana al."},
+		en: Text{Title: "An external service answers late",
+			What:  "{yer} took {sure}; an external service should take at most {esik}.",
+			Cause: "The other side may be slow; the app passes that wait on to the user.",
+			Hint:  "The external call took {sure} (threshold {esik}). The time is not in your code but the user waits: add a sensible timeout, cache the result if possible, or move the work off the user's path."}},
+	{id: "yavas_akis", confidence: "olasi", match: never,
+		tr: Text{Title: "Bu işlem yavaş",
+			What:  "{yer} toplam {sure} sürdü; kullanıcının beklemeye razı olduğu süre {esik} civarı.",
+			Cause: "Tek bir suçlu adım yok; süre birkaç adıma dağılmış ya da ölçülmeyen bir yerde geçiyor.",
+			Hint:  "İşlem {sure} sürdü (eşik {esik}). Adım dökümünde en uzun süren üç adıma bak; birbirini beklemeyen adımları paralel yap, gereksiz istekleri kaldır."},
+		en: Text{Title: "This action is slow",
+			What:  "{yer} took {sure} in total; people start to feel a wait after about {esik}.",
+			Cause: "No single step is to blame; the time is spread over several steps or spent somewhere not measured.",
+			Hint:  "The action took {sure} (threshold {esik}). Look at the three longest steps in the breakdown; run independent steps in parallel and drop unneeded requests."}},
+}
+
+func init() { rules = append(rules, perfRules...) }

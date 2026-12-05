@@ -1,0 +1,16 @@
+# Docker build context is the repository root (the image builds the panel too).
+**/node_modules
+**/.next
+**/bin
+**/obj
+**/dist
+!server/internal/web/dist/.gitkeep
+ui/build
+ui/.svelte-kit
+.git
+.impeccable
+.claude
+release
+data
+**/.env
+**/.env.*

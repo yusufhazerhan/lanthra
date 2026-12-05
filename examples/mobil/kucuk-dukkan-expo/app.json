@@ -1,0 +1,14 @@
+{
+  "expo": {
+    "name": "Küçük Dükkân",
+    "slug": "kucuk-dukkan",
+    "scheme": "kucukdukkan",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": ["expo-router", "expo-status-bar"]
+  }
+}

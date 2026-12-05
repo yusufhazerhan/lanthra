@@ -1,0 +1,27 @@
+# Every push and pull request: the same checks as `npm run verify` (AGENTS.md "Definition of done").
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: server/go.mod
+          cache-dependency-path: server/go.sum
+      - run: npm ci
+      - run: npm run build:ui
+      - run: npm run verify
+      - run: test -z "$(gofmt -l server)"
+      - run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
+        working-directory: server

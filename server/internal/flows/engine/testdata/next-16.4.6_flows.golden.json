@@ -1,0 +1,11 @@
+[
+  "istek | GET /api/sepet | runs=1 errors=0 | istek:GET /api/sepet → veri:select sepet_kalemleri",
+  "istek | GET /api/siparisler | runs=1 errors=0 | istek:GET /api/siparisler → veri:select siparisler",
+  "istek | GET /api/urunler | runs=2 errors=0 | istek:GET /api/urunler → veri:rpc rpc/yavas_urunler",
+  "istek | GET /api/urunler/[id] | runs=1 errors=1 | istek:GET /api/urunler/[id] → veri:select urunler",
+  "istek | POST /api/anahtarlar | runs=2 errors=0 | istek:POST /api/anahtarlar",
+  "istek | POST /api/giris | runs=2 errors=0 | istek:POST /api/giris → veri:select kullanicilar",
+  "istek | POST /api/odeme/bildirim | runs=1 errors=0 | istek:POST /api/odeme/bildirim → veri:select siparisler → veri:update siparisler",
+  "istek | POST /api/sepet | runs=1 errors=0 | istek:POST /api/sepet → veri:insert sepet_kalemleri",
+  "istek | POST /api/siparis | runs=1 errors=0 | istek:POST /api/siparis → veri:select sepet_kalemleri → veri:insert siparisler → dis:POST 127.0.0.1/odeme → veri:insert siparis_kalemleri → veri:delete sepet_kalemleri"
+]

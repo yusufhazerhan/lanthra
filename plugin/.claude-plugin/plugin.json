@@ -1,0 +1,10 @@
+{
+  "name": "lanthra",
+  "version": "0.1.0",
+  "description": "See what broke in your app in plain words, hand the fix to Claude, and check it worked.",
+  "author": {
+    "name": "Lanthra"
+  },
+  "license": "Apache-2.0",
+  "keywords": ["debugging", "observability", "nextjs", "supabase", "opentelemetry"]
+}

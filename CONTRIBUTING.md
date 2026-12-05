@@ -1,0 +1,62 @@
+# Contributing to Lanthra
+
+Thanks for helping. The rules for code, tests, security and documents are in [AGENTS.md](AGENTS.md);
+they apply to people and coding agents alike. This page is the short version for humans.
+
+## Setup
+
+Requirements: Node.js 20.9+, Go 1.26+, Git. Docker only if you work on the Supabase example.
+
+```
+npm install          # also points git at scripts/git-hooks (pre-commit checks)
+npm run build:js
+npm run build:ui
+cd server && go run ./cmd/lanthra
+```
+
+Open http://localhost:4400. To see data, run an example app: `examples/kucuk-dukkan-next` (see its README).
+
+## Before you open a pull request
+
+- `npm run verify` passes.
+- New behaviour has a test; a bug fix has a test that failed before.
+- You checked the change in the running panel or example app.
+- User-visible strings exist in English and Turkish (`ui/src/lib/i18n.svelte.ts`).
+- Docs that describe the behaviour are updated.
+
+The pre-commit hook checks formatting, `go vet` and secrets on staged files. Please do not bypass it.
+
+## Where to start
+
+Good first areas: plain-language catalog entries (`server/internal/plain`), new scrub patterns with
+tests (`server/internal/scrub`), example-app bug switches (`examples/`), translations.
+
+## Licence and sign-off
+
+By contributing you agree that your contribution is licensed under the Apache License 2.0
+([LICENSE](LICENSE)).
+
+Every commit carries a `Signed-off-by` line, which certifies the
+[Developer Certificate of Origin](https://developercertificate.org/): you wrote the change or
+otherwise have the right to submit it under the project's licence. Git adds the line for you:
+
+```
+git commit -s -m "Explain what changed"
+```
+
+Use the name and e-mail you want in the public history (GitHub's `noreply` address works).
+Commit messages are in English: a short summary line, then a body if it helps.
+
+## Versioning
+
+Lanthra follows semantic versioning. During 0.x:
+
+- The server, the `@lanthra/*` packages, the `lanthra` CLI and the Claude Code plugin share one
+  version number and are released together.
+- A newer server accepts data from older packages of the same minor version, and from the
+  previous minor version. `lanthra doctor` warns when versions differ.
+- Database schema changes only move forward. The server copies the old database aside
+  (`lanthra-yukseltme-oncesi-v<N>.db`) before migrating, and refuses to open a database written by
+  a newer version.
+- MCP tool names and their required arguments do not change within a minor version; new optional
+  arguments may appear.

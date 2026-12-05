@@ -1,0 +1,46 @@
+# Bağımlılıklar ve derleme çıktıları
+node_modules/
+dist/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+
+# Go
+/server/bin/
+
+# Gizli bilgiler: hiçbir .env dosyası depoya girmez (yalnız .env.example)
+.env
+.env.*
+!.env.example
+
+# Yerel veri
+/data/
+*.duckdb
+*.duckdb.wal
+supabase/.temp/
+.lanthra/
+
+# Araçlar ve işletim sistemi
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.claude/settings.local.json
+
+# Panel derleme çıktıları
+/ui/build/
+/ui/.svelte-kit/
+!/server/internal/web/dist/
+/server/internal/web/dist/*
+!/server/internal/web/dist/.gitkeep
+
+# Release output
+/release/
+
+# Impeccable working material (decision sketches, review captures)
+/.impeccable/mocks/
+/.impeccable/review/
+/.impeccable/config.local.json
+/.impeccable/hook.cache.json
+/.impeccable/questions/

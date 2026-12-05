@@ -1,0 +1,283 @@
+{
+  "services": [
+    "kucuk-dukkan-next (next)"
+  ],
+  "span_count": 91,
+  "steps": [
+    {
+      "kind": 2,
+      "name": "GET /api/urunler",
+      "method": "GET",
+      "route": "/api/urunler",
+      "http_status": 200,
+      "url_path": "/api/urunler",
+      "has_parent": false
+    },
+    {
+      "kind": 3,
+      "name": "fetch GET http://127.0.0.1:54321/rest/v1/urunler?order=?\u0026select=?",
+      "method": "GET",
+      "http_status": 200,
+      "url_path": "/rest/v1/urunler",
+      "url_query": "order=?\u0026select=?",
+      "server": "127.0.0.1",
+      "db": "supabase select urunler",
+      "has_parent": true
+    },
+    {
+      "kind": 2,
+      "name": "POST /api/giris",
+      "method": "POST",
+      "route": "/api/giris",
+      "http_status": 401,
+      "url_path": "/api/giris",
+      "has_parent": false
+    },
+    {
+      "kind": 3,
+      "name": "fetch GET http://127.0.0.1:54321/rest/v1/kullanicilar?eposta=?\u0026select=?",
+      "method": "GET",
+      "http_status": 200,
+      "url_path": "/rest/v1/kullanicilar",
+      "url_query": "eposta=?\u0026select=?",
+      "server": "127.0.0.1",
+      "db": "supabase select kullanicilar",
+      "has_parent": true
+    },
+    {
+      "kind": 2,
+      "name": "POST /api/giris",
+      "method": "POST",
+      "route": "/api/giris",
+      "http_status": 200,
+      "url_path": "/api/giris",
+      "has_parent": false
+    },
+    {
+      "kind": 3,
+      "name": "fetch GET http://127.0.0.1:54321/rest/v1/kullanicilar?eposta=?\u0026select=?",
+      "method": "GET",
+      "http_status": 200,
+      "url_path": "/rest/v1/kullanicilar",
+      "url_query": "eposta=?\u0026select=?",
+      "server": "127.0.0.1",
+      "db": "supabase select kullanicilar",
+      "has_parent": true
+    },
+    {
+      "kind": 2,
+      "name": "POST /api/sepet",
+      "method": "POST",
+      "route": "/api/sepet",
+      "http_status": 201,
+      "url_path": "/api/sepet",
+      "has_parent": false
+    },
+    {
+      "kind": 3,
+      "name": "fetch POST http://127.0.0.1:54321/rest/v1/sepet_kalemleri?select=?",
+      "method": "POST",
+      "http_status": 201,
+      "url_path": "/rest/v1/sepet_kalemleri",
+      "url_query": "select=?",
+      "server": "127.0.0.1",
+      "db": "supabase insert sepet_kalemleri",
+      "has_parent": true
+    },
+    {
+      "kind": 2,
+      "name": "GET /api/sepet",
+      "method": "GET",
+      "route": "/api/sepet",
+      "http_status": 200,
+      "url_path": "/api/sepet",
+      "has_parent": false
+    },
+    {
+      "kind": 3,
+      "name": "fetch GET http://127.0.0.1:54321/rest/v1/sepet_kalemleri?kullanici=?\u0026order=?\u0026select=?",
+      "method": "GET",
+      "http_status": 200,
+      "url_path": "/rest/v1/sepet_kalemleri",
+      "url_query": "kullanici=?\u0026order=?\u0026select=?",
+      "server": "127.0.0.1",
+      "db": "supabase select sepet_kalemleri",
+      "has_parent": true
+    },
+    {
+      "kind": 2,
+      "name": "POST /api/siparis",
+      "method": "POST",
+      "route": "/api/siparis",
+      "http_status": 201,
+      "url_path": "/api/siparis",
+      "has_parent": false
+    },
+    {
+      "kind": 3,
+      "name": "fetch GET http://127.0.0.1:54321/rest/v1/sepet_kalemleri?kullanici=?\u0026select=?",
+      "method": "GET",
+      "http_status": 200,
+      "url_path": "/rest/v1/sepet_kalemleri",
+      "url_query": "kullanici=?\u0026select=?",
+      "server": "127.0.0.1",
+      "db": "supabase select sepet_kalemleri",
+      "has_parent": true
+    },
+    {
+      "kind": 3,
+      "name": "fetch POST http://127.0.0.1:54321/rest/v1/siparisler?select=?",
+      "method": "POST",
+      "http_status": 201,
+      "url_path": "/rest/v1/siparisler",
+      "url_query": "select=?",
+      "server": "127.0.0.1",
+      "db": "supabase insert siparisler",
+      "has_parent": true
+    },
+    {
+      "kind": 3,
+      "name": "fetch POST http://127.0.0.1:4500/odeme?senaryo=?",
+      "method": "POST",
+      "http_status": 200,
+      "url_path": "/odeme",
+      "url_query": "senaryo=?",
+      "server": "127.0.0.1",
+      "has_parent": true
+    },
+    {
+      "kind": 3,
+      "name": "fetch POST http://127.0.0.1:54321/rest/v1/siparis_kalemleri?columns=?",
+      "method": "POST",
+      "http_status": 201,
+      "url_path": "/rest/v1/siparis_kalemleri",
+      "url_query": "columns=?",
+      "server": "127.0.0.1",
+      "db": "supabase insert siparis_kalemleri",
+      "has_parent": true
+    },
+    {
+      "kind": 3,
+      "name": "fetch DELETE http://127.0.0.1:54321/rest/v1/sepet_kalemleri?kullanici=?",
+      "method": "DELETE",
+      "http_status": 204,
+      "url_path": "/rest/v1/sepet_kalemleri",
+      "url_query": "kullanici=?",
+      "server": "127.0.0.1",
+      "db": "supabase delete sepet_kalemleri",
+      "has_parent": true
+    },
+    {
+      "kind": 2,
+      "name": "POST /api/odeme/bildirim",
+      "method": "POST",
+      "route": "/api/odeme/bildirim",
+      "http_status": 200,
+      "url_path": "/api/odeme/bildirim",
+      "has_parent": false
+    },
+    {
+      "kind": 3,
+      "name": "fetch GET http://127.0.0.1:54321/rest/v1/siparisler?kimlik=?\u0026select=?",
+      "method": "GET",
+      "http_status": 200,
+      "url_path": "/rest/v1/siparisler",
+      "url_query": "kimlik=?\u0026select=?",
+      "server": "127.0.0.1",
+      "db": "supabase select siparisler",
+      "has_parent": true
+    },
+    {
+      "kind": 3,
+      "name": "fetch PATCH http://127.0.0.1:54321/rest/v1/siparisler?kimlik=?",
+      "method": "PATCH",
+      "http_status": 204,
+      "url_path": "/rest/v1/siparisler",
+      "url_query": "kimlik=?",
+      "server": "127.0.0.1",
+      "db": "supabase update siparisler",
+      "has_parent": true
+    },
+    {
+      "kind": 2,
+      "name": "GET /api/siparisler",
+      "method": "GET",
+      "route": "/api/siparisler",
+      "http_status": 200,
+      "url_path": "/api/siparisler",
+      "has_parent": false
+    },
+    {
+      "kind": 3,
+      "name": "fetch GET http://127.0.0.1:54321/rest/v1/siparisler?kullanici=?\u0026order=?\u0026select=?",
+      "method": "GET",
+      "http_status": 200,
+      "url_path": "/rest/v1/siparisler",
+      "url_query": "kullanici=?\u0026order=?\u0026select=?",
+      "server": "127.0.0.1",
+      "db": "supabase select siparisler",
+      "has_parent": true
+    },
+    {
+      "kind": 2,
+      "name": "POST /api/anahtarlar",
+      "method": "POST",
+      "route": "/api/anahtarlar",
+      "http_status": 200,
+      "url_path": "/api/anahtarlar",
+      "has_parent": false
+    },
+    {
+      "kind": 2,
+      "name": "GET /api/urunler/[id]",
+      "status": 2,
+      "method": "GET",
+      "route": "/api/urunler/[id]",
+      "http_status": 500,
+      "url_path": "/api/urunler/5",
+      "has_parent": false
+    },
+    {
+      "kind": 3,
+      "name": "fetch GET http://127.0.0.1:54321/rest/v1/urunler?kimlik=?\u0026select=?",
+      "method": "GET",
+      "http_status": 200,
+      "url_path": "/rest/v1/urunler",
+      "url_query": "kimlik=?\u0026select=?",
+      "server": "127.0.0.1",
+      "db": "supabase select urunler",
+      "has_parent": true
+    },
+    {
+      "kind": 2,
+      "name": "POST /api/anahtarlar",
+      "method": "POST",
+      "route": "/api/anahtarlar",
+      "http_status": 200,
+      "url_path": "/api/anahtarlar",
+      "has_parent": false
+    },
+    {
+      "kind": 2,
+      "name": "GET /api/urunler",
+      "method": "GET",
+      "route": "/api/urunler",
+      "http_status": 200,
+      "url_path": "/api/urunler",
+      "has_parent": false
+    },
+    {
+      "kind": 3,
+      "name": "fetch POST http://127.0.0.1:54321/rest/v1/rpc/yavas_urunler",
+      "method": "POST",
+      "http_status": 200,
+      "url_path": "/rest/v1/rpc/yavas_urunler",
+      "server": "127.0.0.1",
+      "db": "supabase rpc rpc/yavas_urunler",
+      "has_parent": true
+    }
+  ],
+  "exceptions": [
+    "TypeError: Cannot read properties of null (reading 'trim')"
+  ]
+}

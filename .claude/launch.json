@@ -1,0 +1,37 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "kucuk-dukkan",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "--workspace", "kucuk-dukkan-next"],
+      "port": 3000
+    },
+    {
+      "name": "panel",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "--workspace", "lanthra-ui"],
+      "port": 5173
+    },
+    {
+      "name": "site",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "8090", "--bind", "127.0.0.1", "--directory", "site"],
+      "port": 8090
+    },
+    {
+      "name": "kucuk-dukkan-dotnet",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": [
+        "run",
+        "--project",
+        "examples/kucuk-dukkan-dotnet",
+        "-f",
+        "net10.0",
+        "--launch-profile",
+        "http"
+      ],
+      "port": 3200
+    }
+  ]
+}

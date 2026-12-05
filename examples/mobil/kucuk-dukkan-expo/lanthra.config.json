@@ -1,0 +1,5 @@
+{
+  "project": "kucuk-dukkan",
+  "endpoint": "http://localhost:4400",
+  "stack": "expo"
+}
