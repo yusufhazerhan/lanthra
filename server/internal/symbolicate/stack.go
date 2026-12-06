@@ -143,7 +143,7 @@ func (r *Resolver) resolveOne(f Frame, roots Roots) Frame {
 	}
 	// Not resolvable: an already-original path of the project is still the user's code.
 	local := fromFileURL(f.File)
-	if filepath.IsAbs(local) && !strings.Contains(local, ".next") && inApp(local, roots.AppRoot) {
+	if (filepath.IsAbs(local) || drivePath(local)) && !strings.Contains(local, ".next") && inApp(local, roots.AppRoot) {
 		f.InApp, f.Resolved = true, true
 		f.File = display(local, roots)
 	}
@@ -228,11 +228,28 @@ func inApp(abs, appRoot string) bool {
 	if appRoot == "" {
 		return !strings.Contains(abs, "node_modules")
 	}
-	rel, err := filepath.Rel(appRoot, abs)
-	if err != nil || strings.HasPrefix(rel, "..") {
-		return false
+	rel, ok := relAny(appRoot, abs)
+	return ok && !strings.Contains(rel, "node_modules/") && !strings.HasPrefix(rel, ".next/")
+}
+
+// drivePath reports a Windows path (C:\x or C:/x) on any OS: a server on Linux, in a container
+// or in CI, still receives frames from apps that run on Windows.
+func drivePath(p string) bool {
+	return len(p) >= 3 && p[1] == ':' && (p[2] == '\\' || p[2] == '/') &&
+		(p[0] >= 'A' && p[0] <= 'Z' || p[0] >= 'a' && p[0] <= 'z')
+}
+
+// relAny is p relative to base with forward slashes, false when p is outside base. Windows
+// paths are compared as text, since filepath only understands them on Windows.
+func relAny(base, p string) (string, bool) {
+	if drivePath(p) {
+		return relSlash(base, slashPath(p))
 	}
-	return !strings.Contains(filepath.ToSlash(rel), "node_modules/") && !strings.HasPrefix(filepath.ToSlash(rel), ".next/")
+	rel, err := filepath.Rel(filepath.FromSlash(base), p)
+	if err != nil || strings.HasPrefix(rel, "..") {
+		return "", false
+	}
+	return path.Clean(filepath.ToSlash(rel)), true
 }
 
 // display shows a path relative to the repo root (forward slashes), as agents expect.
@@ -241,9 +258,12 @@ func display(abs string, roots Roots) string {
 		if base == "" {
 			continue
 		}
-		if rel, err := filepath.Rel(filepath.FromSlash(base), abs); err == nil && !strings.HasPrefix(rel, "..") {
-			return path.Clean(filepath.ToSlash(rel))
+		if rel, ok := relAny(base, abs); ok {
+			return rel
 		}
+	}
+	if drivePath(abs) {
+		return slashPath(abs)
 	}
 	return filepath.ToSlash(abs)
 }
