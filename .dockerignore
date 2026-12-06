@@ -5,10 +5,7 @@
 **/obj
 **/dist
 !server/internal/web/dist/.gitkeep
-ui/build
-ui/.svelte-kit
 .git
-.impeccable
 .claude
 release
 data

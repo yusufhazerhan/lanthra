@@ -20,7 +20,6 @@ jobs:
           go-version-file: server/go.mod
           cache-dependency-path: server/go.sum
       - run: npm ci
-      - run: npm run build:ui
       - run: npm run verify
       - run: test -z "$(gofmt -l server)"
       - run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...

@@ -28,19 +28,10 @@ Thumbs.db
 .idea/
 .claude/settings.local.json
 
-# Panel derleme çıktıları
-/ui/build/
-/ui/.svelte-kit/
+# Panel build output (built in the internal repository)
 !/server/internal/web/dist/
 /server/internal/web/dist/*
 !/server/internal/web/dist/.gitkeep
 
 # Release output
 /release/
-
-# Impeccable working material (decision sketches, review captures)
-/.impeccable/mocks/
-/.impeccable/review/
-/.impeccable/config.local.json
-/.impeccable/hook.cache.json
-/.impeccable/questions/

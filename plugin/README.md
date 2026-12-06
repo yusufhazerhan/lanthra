@@ -18,7 +18,7 @@ worked from real use. This plugin adds two commands:
 Then, in your app's folder, run `/lanthra:setup` or just say "Install Lanthra in this project".
 
 Without the plugin, any agent can do the same from one line:
-"Install Lanthra in this project by following https://raw.githubusercontent.com/yusufhazerhan/lanthra/main/site/install.md".
+"Install Lanthra in this project by following https://raw.githubusercontent.com/yusufhazerhan/lanthra/main/INSTALL.md".
 
 The agent tools themselves come from the project's `.mcp.json`, which `lanthra init` writes, so
 they work the same with or without this plugin.

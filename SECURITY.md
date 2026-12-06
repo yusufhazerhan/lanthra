@@ -30,5 +30,3 @@ Only the latest minor release receives security fixes during the 0.x series.
 - **Prompt injection:** text from the monitored app is treated as data. It is fenced in agent
   prompts and is never placed in agent hook context.
 - **No outbound connections:** the server and packages connect only to addresses you configure.
-
-Threat model and details: [docs/11-guvenlik-ve-gizlilik.md](docs/11-guvenlik-ve-gizlilik.md) (Turkish).

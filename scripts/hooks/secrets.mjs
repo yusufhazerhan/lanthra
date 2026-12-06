@@ -36,7 +36,7 @@ export function forbiddenPath(path) {
     return '.env files hold secrets and never go into the repository or through an agent edit';
   }
   if (/(^|\/)(server\/internal\/web\/dist|ui\/build|ui\/\.svelte-kit)\//.test(p)) {
-    return 'generated output: change the source and rebuild (npm run build:ui)';
+    return 'generated output: change the source and rebuild';
   }
   if (/(^|\/)packages\/js\/[^/]+\/dist\//.test(p)) {
     return 'generated output: change src/ and run npm run build:js';

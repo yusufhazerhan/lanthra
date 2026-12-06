@@ -9,7 +9,6 @@
       "!**/obj",
       "!examples/*/bin",
       "!design",
-      "!.impeccable",
       "!site",
       "!docs",
       "!**/*.md",
@@ -17,8 +16,6 @@
       "!**/next-env.d.ts",
       "!**/testdata",
       "!**/*.svelte",
-      "!ui/.svelte-kit",
-      "!ui/build",
       "!server/internal/web/dist",
       "!**/supabase/.temp"
     ]

@@ -117,4 +117,4 @@ OTLP/gRPC (F1.7), günlük ve ölçüm saklama (F1.5, F1.6), istek hızı sını
 | `lanthra health` | `/healthz` denetimi (konteyner HEALTHCHECK) |
 | `lanthra version` | Sürüm |
 
-Şema değişen bir sürüme geçilirken eski veritabanının kopyası `lanthra-yukseltme-oncesi-v<N>.db` olarak yanında tutulur (son 3). Canlı kurulum rehberi: [deploy/README.md](../deploy/README.md).
+Şema değişen bir sürüme geçilirken eski veritabanının kopyası `lanthra-yukseltme-oncesi-v<N>.db` olarak yanında tutulur (son 3).

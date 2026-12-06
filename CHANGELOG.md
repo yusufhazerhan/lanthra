@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 (unreleased)
+## 0.1.0
 
 First public release.
 
@@ -9,7 +9,9 @@ First public release.
   Hono). It shows a plan first, writes nothing without `--yes`, and `--undo` restores every file.
 - `npx lanthra dev` starts the server from a per-platform binary; no Docker needed.
 - `npx lanthra doctor` checks the setup, and every problem comes with its fix.
-- A Docker image built from the repository (`docker build -t lanthra .`), with the panel inside.
+- A Docker image (`docker build -t lanthra .`) that uses the released server binary, panel inside.
+- The panel's source, the design documents and the website are not part of this repository; a
+  server built from source serves the API and MCP and shows a short note instead of the panel.
 - Claude Code plugin with `/lanthra:setup` and `/lanthra:fix`; install instructions for other agents.
 
 **Seeing what broke**

@@ -24,7 +24,7 @@ Tell your agent:
 > Install Lanthra in this project
 
 That is all. With the Claude Code plugin it runs `/lanthra:setup`, and any other agent can follow
-[the install instructions](site/install.md). Behind the scenes it runs:
+[the install instructions](INSTALL.md). Behind the scenes it runs:
 
 ```
 npx lanthra init          # shows every change first; nothing is written yet
@@ -51,8 +51,8 @@ problems one by one, fixes them and waits for Lanthra to confirm.
 
 ### With Docker
 
-If you prefer a container to `npx lanthra dev`, build the image from this repository (the panel is
-built into it):
+If you prefer a container to `npx lanthra dev`, build the image from this repository. It uses the
+released server binary, panel included:
 
 ```
 docker build -t lanthra .
@@ -90,7 +90,8 @@ your app ──(OpenTelemetry + a small browser script)──▶ Lanthra (one bi
 
 Run the same server in **server mode** to watch a live app. This turns on accounts, per-project
 keys, an audit log, sampling that never drops errors, and source map uploads so minified errors
-still point to your code. See [deploy/README.md](deploy/README.md).
+still point to your code. Start it with `LANTHRA_MODE=server` behind an HTTPS proxy; the settings are
+listed in [server/README.md](server/README.md) (Turkish for now).
 
 ## Status
 
@@ -103,13 +104,10 @@ output help most.
 
 | Folder | What |
 | --- | --- |
-| `server/` | Go server: ingest, storage, flow and issue engines, API, MCP, embedded panel |
+| `server/` | Go server: ingest, storage, flow and issue engines, API, MCP |
 | `packages/js/` | `lanthra` CLI, `@lanthra/next`, `@lanthra/node`, `@lanthra/browser`, `@lanthra/react-native` |
-| `ui/` | The panel (SvelteKit) |
 | `plugin/` | Claude Code plugin |
 | `examples/` | Küçük Dükkân example apps with switchable, known bugs |
-| `deploy/` | Server mode behind HTTPS (Caddy or Dokploy) |
-| `docs/` | Design documents (Turkish); start at [docs/README.md](docs/README.md) |
 
 Contributing: [CONTRIBUTING.md](CONTRIBUTING.md) · Conduct: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) ·
 Security: [SECURITY.md](SECURITY.md) ·

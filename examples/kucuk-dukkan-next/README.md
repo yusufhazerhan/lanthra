@@ -1,6 +1,6 @@
 # Küçük Dükkân · Next.js + Supabase
 
-Lanthra'nın örnek uygulaması. Tanım ve bağlayıcı adlar: [docs/16-test-stratejisi.md](../../docs/16-test-stratejisi.md). Bu sürüm F0.5'in iskeletidir; henüz Lanthra paketi takılı değil (F2).
+Lanthra'nın örnek uygulaması. Bu sürüm F0.5'in iskeletidir; henüz Lanthra paketi takılı değil (F2).
 
 ## Gerekenler
 

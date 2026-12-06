@@ -10,18 +10,17 @@ Requirements: Node.js 20.9+, Go 1.26.11+, Git. Docker only if you work on the Su
 ```
 npm install          # also points git at scripts/git-hooks (pre-commit checks)
 npm run build:js
-npm run build:ui
 cd server && go run ./cmd/lanthra
 ```
 
-Open http://localhost:4400. To see data, run an example app: `examples/kucuk-dukkan-next` (see its README).
+The panel is not part of this repository, so a server built from source answers with a short
+note at http://localhost:4400; the API and MCP work in full. To see data, run an example app: `examples/kucuk-dukkan-next` (see its README).
 
 ## Before you open a pull request
 
 - `npm run verify` passes.
 - New behaviour has a test; a bug fix has a test that failed before.
 - You checked the change in the running panel or example app.
-- User-visible strings exist in English and Turkish (`ui/src/lib/i18n.svelte.ts`).
 - Docs that describe the behaviour are updated.
 
 The pre-commit hook checks formatting, `go vet` and secrets on staged files. Please do not bypass it.
