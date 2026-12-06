@@ -5,7 +5,7 @@ they apply to people and coding agents alike. This page is the short version for
 
 ## Setup
 
-Requirements: Node.js 20.9+, Go 1.26+, Git. Docker only if you work on the Supabase example.
+Requirements: Node.js 20.9+, Go 1.26.11+, Git. Docker only if you work on the Supabase example.
 
 ```
 npm install          # also points git at scripts/git-hooks (pre-commit checks)
