@@ -6,6 +6,8 @@ You build your app with an AI agent and you do not read the code. When something
 shows you what happened in plain words, on a map of what your users actually do. It hands the
 problem to your agent as a ready job. Then it checks real traffic to confirm the fix actually held.
 
+![Lanthra finds a failing flow, explains it in plain words and prepares the job for your agent](.github/assets/demo.gif)
+
 - **Plain words, not stack traces.** You see "The checkout broke: the payment service did not
   answer". Your agent sees the file and line.
 - **One click to your agent.** The issue goes to Claude Code (or Codex, Cursor) with everything it
@@ -70,6 +72,17 @@ The repository has a small shop, Küçük Dükkân, with known bugs you can swit
 [examples/kucuk-dukkan-next](examples/kucuk-dukkan-next/README.md) (Next.js + Supabase),
 [examples/kucuk-dukkan-express](examples/kucuk-dukkan-express/README.md) and
 [examples/kucuk-dukkan-dotnet](examples/kucuk-dukkan-dotnet/README.md).
+
+## What you see
+
+Every problem gets one page: what happened in plain words, where in the flow it broke, the file
+and line in your code, and a ready job for your agent.
+
+![An issue in the Lanthra panel](.github/assets/issue.png)
+
+Flows show what your users actually do, step by step, and which runs failed.
+
+![Flows in the Lanthra panel](.github/assets/flows.png)
 
 ## How it works
 
