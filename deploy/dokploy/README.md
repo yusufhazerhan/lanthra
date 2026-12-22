@@ -34,7 +34,7 @@ Checked against the Dokploy documentation on 2026-12-01 (Docker Compose, Domains
    | `LANTHRA_MAX_DISK_MB` | `20000` | Oldest raw data is deleted above this size |
    | `LANTHRA_PROJECT_SPANS_PER_SEC` | `2000` | Ingest quota per project |
    | `LANTHRA_LANG` | `en` or `tr` | Language of prompts for agents |
-   | `LANTHRA_VERSION` | `0.1.1` | The released Lanthra version to install (build argument) |
+   | `LANTHRA_VERSION` | `0.1.2` | The released Lanthra version to install (build argument) |
 
    No passwords or keys go here: accounts, keys and tokens are created in the panel and stored
    hashed.

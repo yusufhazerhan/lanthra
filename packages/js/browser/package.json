@@ -1,6 +1,6 @@
 {
   "name": "@lanthra/browser",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Browser package for Lanthra: clicks, screens, errors and traceparent.",
   "license": "Apache-2.0",
   "type": "module",

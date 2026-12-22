@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.2
 
 **ASP.NET Core**
 - New NuGet package, `Lanthra.AspNetCore`: `builder.AddLanthra("my-app")` replaces the block of about

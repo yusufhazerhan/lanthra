@@ -16,7 +16,7 @@
   <PropertyGroup>
     <PackageId>Lanthra.AspNetCore</PackageId>
     <!-- Set by scripts/release/version.mjs. -->
-    <Version>0.1.1</Version>
+    <Version>0.1.2</Version>
     <Authors>The Lanthra Authors</Authors>
     <Description>Lanthra for ASP.NET Core: see what broke in your app, fix it with your agent. One line records requests, outgoing calls and errors.</Description>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
