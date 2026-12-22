@@ -1,6 +1,6 @@
 # Lanthra server
 
-One Go binary with a SQLite store. It needs Go 1.26.11 or newer to build, and no CGO.
+One Go binary with a SQLite store. It needs Go 1.26.12 or newer to build, and no CGO.
 
 - [Run it](#run-it) · [Settings](#settings) · [Server mode](#server-mode-for-a-live-app) ·
   [Endpoints](#endpoints) · [Packages](#packages) · [Commands](#commands)

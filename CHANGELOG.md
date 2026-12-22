@@ -23,6 +23,10 @@
   `.env.example` again.
 - The Next.js example's README matches the current app, and every switch says what it breaks.
 
+**Security**
+- Built with Go 1.26.12 and `golang.org/x/net` 0.64.0, which fix five published vulnerabilities
+  (GO-2026-7037, 7039, 7049, 7051, 7052), most of them ways to make a server use too much CPU or memory.
+
 **Fixed**
 - `server/compose.yaml` pointed at a folder without a Dockerfile; it now builds the image from the
   repository root.
