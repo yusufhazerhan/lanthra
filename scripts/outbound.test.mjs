@@ -76,3 +76,18 @@ test('the browser package sends only to opts.endpoint', () => {
   for (const s of sends) assert.match(s, /\burl\b/);
   assert.match(src, /const url = opts\.key\s*\?\s*`\$\{opts\.endpoint\}/);
 });
+
+// Panel: anything the browser loads by itself when a screen opens. Plain links are fine.
+const UI_PATTERN =
+  /url\(\s*["']?(https?:)?\/\/|@import\s+["'](https?:)?\/\/|<(script|link|img|iframe|source)\b[^>]*\b(src|href)=["'](https?:)?\/\/|\bfetch\(\s*["'`](https?:)?\/\//;
+
+test('the panel loads nothing from other sites', () => {
+  const hits = files('ui/src', /\.(css|html|svelte|ts)$/)
+    .filter((f) => UI_PATTERN.test(readFileSync(f, 'utf8')))
+    .map(rel);
+  assert.deepEqual(
+    hits,
+    [],
+    'ship the file with the panel instead of loading it from another site',
+  );
+});

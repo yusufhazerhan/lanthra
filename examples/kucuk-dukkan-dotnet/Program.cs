@@ -1,5 +1,5 @@
 // Küçük Dükkân on ASP.NET Core: the same shop as the Node examples, for .NET back ends.
-// Switches (KD_ANAHTARLAR or POST /api/anahtarlar) turn on known problems:
+// Switches (KD_SWITCHES or POST /api/switches) turn on known problems:
 //   H1  reading the description of a product that has none (NullReferenceException)
 //   H2  adding a product that does not exist to the cart (InvalidOperationException from First)
 //   Y1  stock read with one query per product (N+1)
@@ -31,19 +31,19 @@ builder.Services.AddOpenTelemetry()
             o.Protocol = OpenTelemetry.Exporter.OtlpExportProtocol.HttpProtobuf;
         }));
 
-var dbPath = Path.Combine(builder.Environment.ContentRootPath, "kucuk-dukkan.db");
-builder.Services.AddDbContext<Dukkan>(o => o.UseSqlite($"Data Source={dbPath}"));
+var dbPath = Path.Combine(builder.Environment.ContentRootPath, "shop.db");
+builder.Services.AddDbContext<Shop>(o => o.UseSqlite($"Data Source={dbPath}"));
 
 var app = builder.Build();
 var on = new HashSet<string>(
-    (Environment.GetEnvironmentVariable("KD_ANAHTARLAR") ?? "")
+    (Environment.GetEnvironmentVariable("KD_SWITCHES") ?? "")
         .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
         .Select(s => s.ToUpperInvariant()));
-var carts = new Dictionary<string, List<SepetSatiri>>(); // session id → lines
+var carts = new Dictionary<string, List<CartLine>>(); // session id → lines
 
 using (var scope = app.Services.CreateScope())
 {
-    scope.ServiceProvider.GetRequiredService<Dukkan>().Database.EnsureCreated();
+    scope.ServiceProvider.GetRequiredService<Shop>().Database.EnsureCreated();
 }
 
 app.UseDefaultFiles();
@@ -52,8 +52,8 @@ app.UseStaticFiles();
 var browserJs = Path.GetFullPath(Path.Combine(app.Environment.ContentRootPath, "..", "..", "packages", "js", "browser", "dist", "index.js"));
 app.MapGet("/lanthra-browser.js", () => Results.File(browserJs, "text/javascript"));
 
-app.MapGet("/api/anahtarlar", () => on.Order());
-app.MapPost("/api/anahtarlar", (Dictionary<string, bool> body) =>
+app.MapGet("/api/switches", () => on.Order());
+app.MapPost("/api/switches", (Dictionary<string, bool> body) =>
 {
     foreach (var (k, v) in body)
     {
@@ -64,48 +64,48 @@ app.MapPost("/api/anahtarlar", (Dictionary<string, bool> body) =>
 });
 
 // S1: product list.
-app.MapGet("/api/urunler", async (Dukkan db) =>
+app.MapGet("/api/products", async (Shop db) =>
 {
-    var urunler = await db.Urunler.AsNoTracking().OrderBy(u => u.Kimlik)
-        .Select(u => new UrunOzeti(u.Kimlik, u.Ad, u.Fiyat, u.Aciklama)).ToListAsync();
+    var products = await db.Products.AsNoTracking().OrderBy(u => u.Id)
+        .Select(u => new ProductSummary(u.Id, u.Name, u.Price, u.Description)).ToListAsync();
     if (on.Contains("Y1"))
     {
-        foreach (var u in urunler)
+        foreach (var u in products)
         {
-            u.Stok = await db.Urunler.Where(x => x.Kimlik == u.Kimlik).Select(x => x.Stok).FirstAsync();
+            u.Stock = await db.Products.Where(x => x.Id == u.Id).Select(x => x.Stock).FirstAsync();
         }
     }
     if (on.Contains("H1"))
     {
         // H1: assumes every product has a description.
-        foreach (var u in urunler) u.Ozet = u.Aciklama!.Substring(0, Math.Min(20, u.Aciklama.Length));
+        foreach (var u in products) u.Summary = u.Description!.Substring(0, Math.Min(20, u.Description.Length));
     }
-    return urunler;
+    return products;
 });
 
 // S2: one product.
-app.MapGet("/api/urunler/{id:int}", async (int id, Dukkan db) =>
-    await db.Urunler.FindAsync(id) is { } u ? Results.Ok(u) : Results.NotFound(new { hata = "Ürün yok" }));
+app.MapGet("/api/products/{id:int}", async (int id, Shop db) =>
+    await db.Products.FindAsync(id) is { } u ? Results.Ok(u) : Results.NotFound(new { error = "No such product" }));
 
 // S3: add to cart.
-app.MapPost("/api/sepet", async (HttpRequest req, SepetIstegi body, Dukkan db) =>
+app.MapPost("/api/cart", async (HttpRequest req, CartRequest body, Shop db) =>
 {
-    var oturum = req.Headers["x-oturum"].FirstOrDefault() ?? "misafir";
-    if (body.Urun is null) return Results.BadRequest(new { hata = "Ürün gerekli" });
-    Urun? urun;
+    var session = req.Headers["x-session"].FirstOrDefault() ?? "guest";
+    if (body.Product is null) return Results.BadRequest(new { error = "A product is required" });
+    Product? product;
     if (on.Contains("H2"))
     {
         // H2: assumes the product exists.
-        urun = (await db.Urunler.Where(u => u.Kimlik == body.Urun).ToListAsync()).First();
+        product = (await db.Products.Where(u => u.Id == body.Product).ToListAsync()).First();
     }
     else
     {
-        urun = await db.Urunler.FindAsync(body.Urun);
-        if (urun is null) return Results.NotFound(new { hata = "Ürün yok" });
+        product = await db.Products.FindAsync(body.Product);
+        if (product is null) return Results.NotFound(new { error = "No such product" });
     }
-    if (!carts.TryGetValue(oturum, out var sepet)) carts[oturum] = sepet = [];
-    sepet.Add(new SepetSatiri(urun.Kimlik, body.Adet ?? 1));
-    return Results.Created("/api/sepet", sepet);
+    if (!carts.TryGetValue(session, out var cart)) carts[session] = cart = [];
+    cart.Add(new CartLine(product.Id, body.Quantity ?? 1));
+    return Results.Created("/api/cart", cart);
 });
 
 app.Run();
@@ -119,37 +119,37 @@ static string RepoRoot(string from)
     return from;
 }
 
-class Dukkan(DbContextOptions<Dukkan> o) : DbContext(o)
+class Shop(DbContextOptions<Shop> o) : DbContext(o)
 {
-    public DbSet<Urun> Urunler => Set<Urun>();
+    public DbSet<Product> Products => Set<Product>();
 
     protected override void OnModelCreating(ModelBuilder m)
     {
-        var urun = m.Entity<Urun>();
-        urun.HasKey(u => u.Kimlik);
-        urun.HasData(
-            new Urun { Kimlik = 1, Ad = "Seramik kupa", Fiyat = 180, Stok = 12, Aciklama = "El yapımı, 350 ml" },
-            new Urun { Kimlik = 2, Ad = "Keten peçete", Fiyat = 95, Stok = 30, Aciklama = "Dörtlü takım" },
-            new Urun { Kimlik = 3, Ad = "Zeytin ağacı kesme tahtası", Fiyat = 420, Stok = 4 },
-            new Urun { Kimlik = 4, Ad = "Bakır cezve", Fiyat = 350, Stok = 7, Aciklama = "İki kişilik" });
+        var product = m.Entity<Product>();
+        product.HasKey(u => u.Id);
+        product.HasData(
+            new Product { Id = 1, Name = "Ceramic mug", Price = 18, Stock = 12, Description = "Handmade, 350 ml" },
+            new Product { Id = 2, Name = "Linen napkins", Price = 9.5m, Stock = 30, Description = "Set of four" },
+            new Product { Id = 3, Name = "Olive wood cutting board", Price = 42, Stock = 4 },
+            new Product { Id = 4, Name = "Copper coffee pot", Price = 35, Stock = 7, Description = "For two" });
     }
 }
 
-class Urun
+class Product
 {
-    public int Kimlik { get; set; }
-    public required string Ad { get; set; }
-    public decimal Fiyat { get; set; }
-    public int Stok { get; set; }
-    public string? Aciklama { get; set; }
+    public int Id { get; set; }
+    public required string Name { get; set; }
+    public decimal Price { get; set; }
+    public int Stock { get; set; }
+    public string? Description { get; set; }
 }
 
-record UrunOzeti(int Kimlik, string Ad, decimal Fiyat, string? Aciklama)
+record ProductSummary(int Id, string Name, decimal Price, string? Description)
 {
-    public int? Stok { get; set; }
-    public string? Ozet { get; set; }
+    public int? Stock { get; set; }
+    public string? Summary { get; set; }
 }
 
-record SepetIstegi(int? Urun, int? Adet);
+record CartRequest(int? Product, int? Quantity);
 
-record SepetSatiri(int Urun, int Adet);
+record CartLine(int Product, int Quantity);

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="tr">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -9,7 +9,7 @@
       ul { list-style: none; padding: 0; display: grid; gap: 12px; }
       li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px; border: 1px solid #ddd; border-radius: 8px; }
       button { min-height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #c2410c; background: #fff7ed; cursor: pointer; }
-      #durum { min-height: 1.5em; }
+      #status { min-height: 1.5em; }
     </style>
     <script type="importmap">
       { "imports": { "@lanthra/browser": "/lanthra-browser.js" } }
@@ -17,46 +17,46 @@
   </head>
   <body>
     <h1>Küçük Dükkân</h1>
-    <p id="durum" role="status"></p>
-    <ul id="liste"></ul>
+    <p id="status" role="status"></p>
+    <ul id="list"></ul>
     <script type="module">
       import { lanthra } from '@lanthra/browser';
 
       // ?lanthra=http://host:port points the page at another Lanthra server (tests).
       const endpoint = new URLSearchParams(location.search).get('lanthra') ?? 'http://localhost:4400';
       lanthra.init({ project: 'kucuk-dukkan-dotnet', endpoint });
-      const oturum = crypto.randomUUID();
-      const durum = document.getElementById('durum');
+      const session = crypto.randomUUID();
+      const status = document.getElementById('status');
 
-      async function yukle() {
-        const r = await fetch('/api/urunler');
+      async function load() {
+        const r = await fetch('/api/products');
         if (!r.ok) {
-          durum.textContent = 'Ürünler yüklenemedi.';
+          status.textContent = 'Could not load the products.';
           return;
         }
-        const urunler = await r.json();
-        const liste = document.getElementById('liste');
-        liste.replaceChildren(
-          ...urunler.map((u) => {
+        const products = await r.json();
+        const list = document.getElementById('list');
+        list.replaceChildren(
+          ...products.map((u) => {
             const li = document.createElement('li');
-            const ad = document.createElement('span');
-            ad.textContent = `${u.ad} · ${u.fiyat} TL`;
+            const name = document.createElement('span');
+            name.textContent = `${u.name} · $${Number(u.price).toFixed(2)}`;
             const b = document.createElement('button');
-            b.textContent = 'Sepete ekle';
+            b.textContent = 'Add to cart';
             b.addEventListener('click', async () => {
-              const s = await fetch('/api/sepet', {
+              const s = await fetch('/api/cart', {
                 method: 'POST',
-                headers: { 'content-type': 'application/json', 'x-oturum': oturum },
-                body: JSON.stringify({ urun: u.kimlik }),
+                headers: { 'content-type': 'application/json', 'x-session': session },
+                body: JSON.stringify({ product: u.id }),
               });
-              durum.textContent = s.ok ? `${u.ad} sepete eklendi.` : 'Sepete eklenemedi.';
+              status.textContent = s.ok ? `${u.name} was added to the cart.` : 'Could not add it to the cart.';
             });
-            li.append(ad, b);
+            li.append(name, b);
             return li;
           }),
         );
       }
-      yukle();
+      load();
     </script>
   </body>
 </html>

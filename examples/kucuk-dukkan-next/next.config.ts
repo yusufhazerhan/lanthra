@@ -1,7 +1,7 @@
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
-  // Kaynak haritaları F0.6 denemesi için açık; üretim derlemesinde de dosya:satır bulunabilsin.
+  // Source maps are on so Lanthra can find file:line in production builds too.
   productionBrowserSourceMaps: true,
   // Next 16 writes an AGENTS.md into the app on dev start; the example keeps its folder clean.
   agentRules: false,

@@ -1,0 +1,40 @@
+# Lanthra in server mode behind Caddy (automatic HTTPS). See deploy/README.md.
+#   1. Point a DNS name at this machine and set it in .env as LANTHRA_DOMAIN.
+#   2. docker compose up -d
+#   3. docker compose logs lanthra | grep kurulum_kodu   → open https://<domain>/welcome
+services:
+  lanthra:
+    build:
+      context: ..
+      args:
+        LANTHRA_VERSION: ${LANTHRA_VERSION:-0.1.0} # the released server to install
+    image: lanthra-server:local # built here, never pulled
+    pull_policy: build
+    restart: unless-stopped
+    environment:
+      LANTHRA_MODE: server
+      LANTHRA_PROJECT: ${LANTHRA_PROJECT:-app}
+      LANTHRA_TRUSTED_PROXIES: 172.16.0.0/12 # Docker's network; Caddy's address is in it
+      LANTHRA_ALLOWED_ORIGINS: ${LANTHRA_APP_ORIGINS:-} # your app's origin(s), for browser data
+      LANTHRA_RETENTION_HOURS: ${LANTHRA_RETENTION_HOURS:-336} # 14 days
+      LANTHRA_MAX_DISK_MB: ${LANTHRA_MAX_DISK_MB:-20000}
+    volumes:
+      - lanthra-data:/data
+    # No published ports: only Caddy reaches Lanthra.
+
+  caddy:
+    image: caddy:2.10
+    restart: unless-stopped
+    depends_on: [lanthra]
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      LANTHRA_DOMAIN: ${LANTHRA_DOMAIN:?set LANTHRA_DOMAIN in .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+
+volumes:
+  lanthra-data:
+  caddy-data:

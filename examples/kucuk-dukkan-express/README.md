@@ -17,5 +17,5 @@ server needs. The page loads `@lanthra/browser` through an import map.
 | H2 | Adding to the cart without a product leaves a rejected promise |
 | Y1 | Stock is read with one query per product (N+1) |
 
-Turn switches on with `KD_ANAHTARLAR=H1,Y1` in `.env`, or at run time:
-`curl -X POST localhost:3100/api/anahtarlar -H 'content-type: application/json' -d '{"Y1":true}'`.
+Turn switches on with `KD_SWITCHES=H1,Y1` in `.env`, or at run time:
+`curl -X POST localhost:3100/api/switches -H 'content-type: application/json' -d '{"Y1":true}'`.

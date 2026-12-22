@@ -2,42 +2,42 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { api, tl, useAnahtarlar } from '@/lib/istemci';
+import { api, money, useSwitches } from '@/lib/client';
 
-type Urun = { kimlik: number; ad: string; fiyat: number; gorsel: string | null };
+type Product = { id: number; name: string; price: number; image: string | null };
 
-// Ekran: Ürünler (/). S1.
-export default function Urunler() {
-  const anahtarlar = useAnahtarlar();
-  const [urunler, setUrunler] = useState<Urun[] | null>(null);
-  const [hata, setHata] = useState<string | null>(null);
-  const [duyuru, setDuyuru] = useState(false);
+// Screen: Products (/). S1.
+export default function Products() {
+  const switches = useSwitches();
+  const [products, setProducts] = useState<Product[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState(false);
 
   useEffect(() => {
-    api<Urun[]>('/api/urunler')
-      .then(setUrunler)
-      .catch((e: Error) => setHata(e.message));
+    api<Product[]>('/api/products')
+      .then(setProducts)
+      .catch((e: Error) => setError(e.message));
   }, []);
 
-  // Y7: sonradan yüklenen içerik sayfayı aşağı kaydırır (kötü CLS).
+  // Y7: late content pushes the page down (poor CLS).
   useEffect(() => {
-    if (!anahtarlar.has('Y7')) return;
-    const t = setTimeout(() => setDuyuru(true), 1200);
+    if (!switches.has('Y7')) return;
+    const t = setTimeout(() => setNotice(true), 1200);
     return () => clearTimeout(t);
-  }, [anahtarlar]);
+  }, [switches]);
 
   return (
     <>
-      {duyuru && <div className="duyuru">Kargo bu hafta ücretsiz!</div>}
-      <h1>Ürünler</h1>
-      {hata && <p className="hata">{hata}</p>}
-      {!urunler && !hata && <p className="ileti">Yükleniyor…</p>}
-      <div className="izgara">
-        {urunler?.map((u, i) => (
-          <Link key={`${u.kimlik}-${i}`} href={`/urun/${u.kimlik}`} className="kart">
-            {u.gorsel ? <img src={u.gorsel} alt="" width={200} height={150} /> : null}
-            <strong>{u.ad}</strong>
-            <div>{tl(u.fiyat)}</div>
+      {notice && <div className="notice">Free shipping this week!</div>}
+      <h1>Products</h1>
+      {error && <p className="error">{error}</p>}
+      {!products && !error && <p className="message">Loading…</p>}
+      <div className="grid">
+        {products?.map((u, i) => (
+          <Link key={`${u.id}-${i}`} href={`/product/${u.id}`} className="card">
+            {u.image ? <img src={u.image} alt="" width={200} height={150} /> : null}
+            <strong>{u.name}</strong>
+            <div>{money(u.price)}</div>
           </Link>
         ))}
       </div>

@@ -1,5 +1,32 @@
 # Changelog
 
+## Unreleased
+
+**Panel and deployment**
+- The panel's source is in this repository (`ui/`); `npm run build:ui` builds it into the server.
+- The panel ships its own typefaces instead of loading them from Google Fonts: opening it contacts no
+  other site.
+- `deploy/` has setups for server mode with automatic HTTPS: Docker with Caddy, and Dokploy, plus a
+  guide for connecting apps on Vercel, Railway and other hosts. Left out: a published Docker image;
+  the recipes build one from the released server.
+
+**Documents**
+- The README compares Lanthra with Sentry's local tools and lists what each example app needs. Its demo and screenshots show the
+  English example shop, up to the verified fix.
+- `server/README.md` is in English and describes server mode, for watching a live app on a machine
+  of your own.
+
+**Example apps**
+- Screens, addresses, API paths, tables and messages are in English. Switches moved from
+  `/api/anahtarlar` and `KD_ANAHTARLAR` to `/api/switches` and `KD_SWITCHES`; their names (H1, Y1, …)
+  are the same. If you ran the Next.js example before, run `npm run db:reset` and copy
+  `.env.example` again.
+- The Next.js example's README matches the current app, and every switch says what it breaks.
+
+**Fixed**
+- `server/compose.yaml` pointed at a folder without a Dockerfile; it now builds the image from the
+  repository root.
+
 ## 0.1.0
 
 First public release.

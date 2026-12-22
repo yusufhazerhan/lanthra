@@ -9,19 +9,20 @@ When a rule here and your habit disagree, this file wins.
 A local-first tool for people who build apps with AI agents and do not read the code. It records
 what happens when the app is used (clicks, screens, requests, database calls, errors), shows what
 broke in plain words, sends the fix to the user's agent as a ready job, and verifies the fix from
-real traffic. Server: Go. Packages: TypeScript. The panel is not in this repository: it ships
-inside the released server binaries, and a server built from source shows a short note instead.
+real traffic. Server: Go. Packages: TypeScript. Panel: SvelteKit (static, embedded in the server).
 
 ## Repository map
 
 | Path | What lives there |
 | --- | --- |
-| `server/` | Go server: OTLP ingest, SQLite store, flow and issue engines, REST API, MCP, auth |
+| `server/` | Go server: OTLP ingest, SQLite store, flow and issue engines, REST API, MCP, auth, embedded panel |
 | `server/internal/<pkg>` | One concern per package (`ingest`, `normalize`, `scrub`, `store`, `flows`, `issues`, `plain`, `prompt`, `auth`, `api`, `mcp`, `web`) |
 | `packages/js/browser` | `@lanthra/browser`: clicks, screens, fetch, errors, traceparent |
 | `packages/js/next` | `@lanthra/next`: OpenTelemetry setup for Next.js + `<LanthraBrowser />` |
 | `packages/js/node` | `@lanthra/node`: plain Node.js servers (Express) |
 | `packages/js/cli` | `lanthra` command: `init`, `doctor`, `dev`, `hook`, `sourcemaps` |
+| `ui/` | Panel (SvelteKit 3, Svelte 5 runes, static adapter) |
+| `deploy/` | Recipes for running server mode: Docker with Caddy, Dokploy |
 | `plugin/` | Claude Code plugin (`/lanthra:setup`, `/lanthra:fix`) |
 | `examples/` | Küçük Dükkân example apps with switchable, known bugs (the test bed) |
 
@@ -35,8 +36,10 @@ Run from the repository root unless noted.
 | Lint and format check | `npm run check` (Biome) |
 | JS tests | `npm test` |
 | Build JS packages | `npm run build:js` |
+| Build the panel into the server | `npm run build:ui` |
+| Panel type check | `npm run check:ui` |
 | Go format, vet, test | `cd server && gofmt -l . && go vet ./... && go test ./...` |
-| Run the server | `cd server && go run ./cmd/lanthra` (API and MCP at http://localhost:4400) |
+| Run the server | `cd server && go run ./cmd/lanthra` (panel, API and MCP at http://localhost:4400; run `npm run build:ui` first for the panel) |
 | Licence audit | `npm run licenses` |
 | Everything CI runs | `npm run verify` |
 
@@ -77,6 +80,16 @@ A change is not done until `npm run verify` passes.
 - The CLI has no runtime dependencies. It never writes a file without showing the plan first
   (`init` without `--yes`), and every write is recorded for `init --undo`.
 
+### Panel (`ui/`)
+
+- Colours, spacing and type only through the tokens in `ui/src/lib/tokens.css`; no hard-coded
+  colours in components. Light and dark both work.
+- Every visible string goes through `t()` with an English and a Turkish entry in
+  `ui/src/lib/i18n.svelte.ts`. English is the default.
+- Accessibility: WCAG 2.1 AA. Text contrast 4.5:1, targets at least 44 px, visible focus, every
+  control has a name, status is never shown by colour alone.
+- Plain words first, technical detail folded away. No jargon in headings.
+
 ### Documents
 
 - Public-facing docs (`README.md`, `INSTALL.md`, package READMEs, `plugin/`) are English first.
@@ -97,7 +110,7 @@ A change is not done until `npm run verify` passes.
 ## Working agreement for agents
 
 - Small, verified steps: change, run the checks, look at the result in the running app when it is
-  visible there (example app, API, MCP), then move on.
+  visible there (panel, example app, API, MCP), then move on.
 - Commit messages: English summary line, body as bullet points, signed off (`git commit -s`, DCO;
   owner's decision 2026-12-01). Older history has Turkish summary lines. One logical change per
   commit.
@@ -107,7 +120,7 @@ A change is not done until `npm run verify` passes.
 
 ## Definition of done
 
-1. `npm run verify` passes (Biome, JS tests, Go vet and tests, licences).
+1. `npm run verify` passes (Biome, JS tests, panel type check, Go vet and tests, licences).
 2. New behaviour has a test; bug fixes have a test that failed before the fix.
 3. User-visible behaviour was checked in the running app.
 4. Docs and `CHANGELOG.md` updated.

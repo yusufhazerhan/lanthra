@@ -1,0 +1,11 @@
+{
+  "name": "kucuk-dukkan-shared",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Küçük Dükkân shared parts: the fake payment service",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "payment": "node payment-service.mjs"
+  }
+}

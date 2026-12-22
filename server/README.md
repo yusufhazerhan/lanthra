@@ -1,120 +1,157 @@
-# server
+# Lanthra server
 
-Lanthra'nın yerel sunucusu: Go ile yazılmış tek ikili dosya. Gereken: Go 1.25 veya üstü. CGO gerekmez (F0.8).
+One Go binary with a SQLite store. It needs Go 1.26.11 or newer to build, and no CGO.
 
-## Çalıştırma
+- [Run it](#run-it) · [Settings](#settings) · [Server mode](#server-mode-for-a-live-app) ·
+  [Endpoints](#endpoints) · [Packages](#packages) · [Commands](#commands)
+
+Some stored values, API fields and log messages are Turkish (`sorunlar` = issues, `hata` = error,
+`Yeni` = new, `Doğrulandı` = verified, `yerel` = local, `canli` = production). They are part of the
+API, so they stay as they are.
+
+## Run it
 
 ```
 cd server
 go run ./cmd/lanthra
 ```
 
-Varsayılanlar: panel ve API `http://127.0.0.1:4400`, OTLP/HTTP hem `4400` hem `4318` portunda, veri `~/.lanthra/data/lanthra.db`.
+The API is at `http://127.0.0.1:4400`, OTLP/HTTP is accepted on both `4400` and `4318`, and data is
+kept in `~/.lanthra/data/lanthra.db`. To have the panel in your own build, run `npm run build:ui` in
+the repository root first.
 
-| Ortam değişkeni | Varsayılan | Anlamı |
-|-----------------|-----------|--------|
-| `LANTHRA_MODE` | `local` | `local`: yalnız 127.0.0.1, giriş yok. `server`: giriş, alım anahtarları, denetim kaydı (aşağıda) |
-| `LANTHRA_BIND` | `127.0.0.1` | Dinlenen adres. Yerel kipte 127.0.0.1 dışı reddedilir (konteyner hariç); dışa açmak için `LANTHRA_MODE=server` |
-| `LANTHRA_PORT` | `4400` | API, OTLP/HTTP (ileride arayüz ve MCP) |
-| `LANTHRA_OTLP_PORT` | `4318` | Standart OTLP/HTTP portu; `0` kapatır |
-| `LANTHRA_DATA_DIR` | `~/.lanthra/data` | SQLite dosyasının klasörü |
-| `LANTHRA_PROJECT` | `varsayilan` | `lanthra.project` göndermeyen veriler için proje |
-| `LANTHRA_ENV` | `yerel` (sunucu kipinde `canli`) | Ortam bildirmeyen veriler için ortam |
-| `LANTHRA_RETENTION_HOURS` | `72` | Ham verinin saklanma süresi |
-| `LANTHRA_MAX_BODY_MB` | `16` | OTLP gövde sınırı |
-| `LANTHRA_ALLOWED_ORIGINS` | yerel kökenler | Tarayıcıdan gönderime izinli kökenler, virgülle |
-| `LANTHRA_LANG` | `en` | Ajana giden istemin dili (`en`, `tr`) |
-| `LANTHRA_TRUSTED_PROXIES` | boş | Ters vekil adresleri (IP ya da CIDR, virgülle). Yalnız bunlardan gelen `X-Forwarded-*` başlıklarına güvenilir |
-| `LANTHRA_SAMPLING` | sunucu kipinde `on`, yerelde `off` | Kuyruk örnekleme (aşağıda) |
-| `LANTHRA_SAMPLE_BASE_RATE` | `0.05` | Sıradan izlerden tutulan pay |
-| `LANTHRA_SAMPLE_FLOOR` | `10` | Akış başına saatte hep tutulan iz sayısı |
-| `LANTHRA_SLOW_MS` | `3000` | Bu süreyi aşan izler hep tutulur |
-| `LANTHRA_PROJECT_SPANS_PER_SEC` | sunucu kipinde `2000`, yerelde `0` (sınırsız) | Proje başına alım kotası; aşılınca 429 + `Retry-After` |
-| `LANTHRA_MAX_DISK_MB` | `0` (sınırsız) | Veritabanı bu boyutu aşarsa en eski ham veri silinir; %80'de uyarı |
-| `LANTHRA_TLS_CERT`, `LANTHRA_TLS_KEY` | boş | İkisi birlikte verilirse TLS sunucuda sonlanır. Önerilen yol ters vekil |
+## Settings
 
-## Sunucu kipi (F12)
+| Environment variable | Default | Meaning |
+| --- | --- | --- |
+| `LANTHRA_MODE` | `local` | `local`: 127.0.0.1 only, no sign-in. `server`: sign-in, ingest keys and an audit log (see below) |
+| `LANTHRA_BIND` | `127.0.0.1` | Address to listen on. Local mode refuses anything but 127.0.0.1 (except in a container); use `LANTHRA_MODE=server` to open it up |
+| `LANTHRA_PORT` | `4400` | Panel, API, MCP and OTLP/HTTP |
+| `LANTHRA_OTLP_PORT` | `4318` | The standard OTLP/HTTP port; `0` turns it off |
+| `LANTHRA_DATA_DIR` | `~/.lanthra/data` | Folder of the SQLite file |
+| `LANTHRA_PROJECT` | `varsayilan` | Project for data that does not send `lanthra.project` |
+| `LANTHRA_ENV` | `yerel` (`canli` in server mode) | Environment for data that does not name one |
+| `LANTHRA_RETENTION_HOURS` | `72` | How long raw data is kept |
+| `LANTHRA_MAX_BODY_MB` | `16` | OTLP body limit |
+| `LANTHRA_ALLOWED_ORIGINS` | local origins | Origins allowed to send browser data, comma separated |
+| `LANTHRA_LANG` | `en` | Language of prompts for the agent (`en`, `tr`) |
+| `LANTHRA_TRUSTED_PROXIES` | empty | Reverse proxy addresses (IP or CIDR, comma separated). `X-Forwarded-*` headers are trusted only from these |
+| `LANTHRA_SAMPLING` | `on` in server mode, `off` locally | Tail sampling (see below) |
+| `LANTHRA_SAMPLE_BASE_RATE` | `0.05` | Share of ordinary traces kept |
+| `LANTHRA_SAMPLE_FLOOR` | `10` | Traces always kept per flow per hour |
+| `LANTHRA_SLOW_MS` | `3000` | Traces slower than this are always kept |
+| `LANTHRA_PROJECT_SPANS_PER_SEC` | `2000` in server mode, `0` (no limit) locally | Ingest quota per project; above it the answer is 429 with `Retry-After` |
+| `LANTHRA_MAX_DISK_MB` | `0` (no limit) | Above this size the oldest raw data is deleted; a warning comes at 80% |
+| `LANTHRA_TLS_CERT`, `LANTHRA_TLS_KEY` | empty | Given together, the server terminates TLS itself. A reverse proxy is the recommended way |
 
-`LANTHRA_MODE=server` ile başlatılan sunucu:
+## Server mode (for a live app)
 
-- **İlk açılış:** Hesap yoksa günlüğe tek kullanımlık `kurulum_kodu` yazar. Panel `/welcome` sayfasında bu kodla ilk yönetici oluşturulur. Kod kullanıldıktan sonra geçersizdir.
-- **Giriş:** E-posta ve parola. Parola en az 12 karakter, Argon2id ile saklanır. Aynı hesapta 5 başarısız denemeden sonra hesap 15 dakika kilitlenir; bir IP'den 15 dakikada en çok 20 başarısız deneme yapılabilir. Oturum çerezi `HttpOnly`, `Secure` ve `SameSite=Lax`. Oturum boşta 12 saat, en çok 7 gün sürer. Çerezle yapılan değişiklik istekleri aynı kökenden gelmek zorunda.
-- **Kişisel belirteç** (`lth_pat_…`): API, MCP ve kancalar için `Authorization: Bearer` başlığıyla kullanılır. Kapsamı `read` ya da `write`; `read` kapsamı MCP'nin yazan araçlarını (`mark_fix_attempted`, `ignore_issue`) da kapatır.
-- **Alım anahtarları** proje başınadır:
-  - Gizli `lth_sec_…`: OTLP ve sunucu paketleri. `x-lanthra-key` başlığıyla gönderilir; paket `LANTHRA_KEY` değişkeninden okur.
-  - Genel `lth_pub_…`: Yalnız `/ingest/browser`. Anahtar `/ingest/browser/<anahtar>` yolunda taşınır; uygulamada `NEXT_PUBLIC_LANTHRA_KEY` olarak verilir.
+Lanthra is not only for your own machine. With `LANTHRA_MODE=server` the same binary watches an app
+that real people use. [deploy/](../deploy/README.md) has ready setups with automatic HTTPS. What it
+adds:
 
-  Anahtar projeyi belirler: verinin kendi `lanthra.project` alanı yok sayılır. İptal, varsayılan olarak 24 saatlik bekleme süresiyle yapılır; "hemen" seçeneği de vardır.
-- **Roller:** `viewer` (görür), `developer` (sorun işlemleri), `admin` (anahtarlar, kişiler, denetim kaydı). Roller şimdilik sunucu genelidir.
-- **Denetim kaydı** şunları tutar: girişler (başarısızlar dahil), ilk yönetici, belirteç ve anahtar üretme/iptal, kişi ekleme, parola değişikliği, sorun gönderme ve durum değişikliği. Panelde Ayarlar → Denetim kaydı altında görünür.
-- **Kişisel veri:** Her metin alanı depolamadan önce temizlenir: e-posta, TCKN (sağlama haneli), kart (Luhn), IBAN (mod 97), telefon, JWT, `Bearer`, bilinen anahtar önekleri, bağlantı dizgisi parolası, özel anahtar bloğu ve `parola=`/`token=` gibi çiftler. Hata iletilerinde ayrıca yüksek entropili dizgiler (büyük harf, küçük harf ve rakam karışık, en az 32 karakter) maskelenir. IP adresleri kısaltılır (IPv4 /24, IPv6 /48). Kullanıcı kimliği (`enduser.id`, tarayıcıda `lanthra.setUser`) tuzlu özet olarak saklanır; tuz veri klasöründe `kullanici-tuzu` dosyasındadır. Bu dosya silinirse kullanıcıya göre silme eski verileri bulamaz.
-- **Kuyruk örnekleme:** Her izin özeti (`flow_runs`) tutulur, böylece sayılar, hata oranları ve doğrulama kesin kalır. İz 30 saniye sessiz kaldıktan sonra karar verilir.
-  - Hep tutulanlar: hatalı izler, doğrulama bekleyen akışın izleri, yavaş izler (eşiğin ya da akışın p95'inin üstü), yeni şekiller ve akış başına saatin ilk 10 izi.
-  - Gerisi temel oranla tutulur.
-  - Atılan izin ham kaydı silinir; sonradan gelen parçaları da atılır.
-  - Panelde bu izler "yalnız özet" diye görünür.
-- **Baş örnekleme** (uygulamada, isteğe bağlı): `LANTHRA_SAMPLE_RATE` ve `NEXT_PUBLIC_LANTHRA_SAMPLE_RATE` aynı oranla verilir. Sayılar `1/oran` ile büyütülür ve panelde `~` ile "tahmini" diye işaretlenir.
-- **Açık kalan uçlar:** `/healthz`, `/api/auth/*`, panel dosyaları ve anahtarla korunan alım uçları. Geri kalan her şey giriş ister.
+- **First start:** while no account exists, the log shows a one-time `kurulum_kodu` (setup code). Use
+  it on the panel's `/welcome` page to create the first admin. It stops working after that.
+- **Sign-in:** e-mail and password. Passwords have at least 12 characters and are stored with
+  Argon2id. After 5 failed attempts an account locks for 15 minutes; one IP address gets at most 20
+  failed attempts in 15 minutes. The session cookie is `HttpOnly`, `Secure` and `SameSite=Lax`.
+  A session lasts 12 hours idle and 7 days at most. Changes made with the cookie must come from the
+  same origin.
+- **Personal token** (`lth_pat_…`): for the API, MCP and hooks, in an `Authorization: Bearer` header.
+  Its scope is `read` or `write`; `read` also closes the MCP tools that write
+  (`mark_fix_attempted`, `ignore_issue`).
+- **Ingest keys** belong to one project:
+  - Secret, `lth_sec_…`: for OTLP and the server packages, sent in the `x-lanthra-key` header. The
+    package reads it from `LANTHRA_KEY`.
+  - Public, `lth_pub_…`: for `/ingest/browser` only, carried in the path as
+    `/ingest/browser/<key>`. Give it to the app as `NEXT_PUBLIC_LANTHRA_KEY`.
 
-## Uçlar
+  The key decides the project: the data's own `lanthra.project` is ignored. Revoking a key takes
+  effect after 24 hours by default, or at once if you choose so.
+- **Roles:** `viewer` (sees), `developer` (acts on issues), `admin` (keys, people, audit log). Roles
+  apply to the whole server for now.
+- **The audit log** records sign-ins (failed ones too), the first admin, creating and revoking tokens
+  and keys, adding people, password changes, and sending an issue or changing its state. It is in the
+  panel under Settings → Audit log.
+- **Personal data:** every text field is cleaned before it is stored: e-mail, Turkish national id
+  (checksum), card (Luhn), IBAN (mod 97), phone, JWT, `Bearer`, known key prefixes, passwords in
+  connection strings, private key blocks, and pairs such as `parola=` and `token=`. In error
+  messages, high-entropy strings (upper case, lower case and digits mixed, 32 characters or more) are
+  masked too. IP addresses are shortened (IPv4 /24, IPv6 /48). User ids (`enduser.id`,
+  `lanthra.setUser` in the browser) are stored as a salted hash; the salt is the `kullanici-tuzu` file
+  in the data folder. Without that file, deleting by user can no longer find old data.
+- **Tail sampling:** a summary of every trace (`flow_runs`) is kept, so counts, error rates and
+  verification stay exact. The decision is made once a trace has been quiet for 30 seconds.
+  - Always kept: traces with errors, traces of a flow awaiting verification, slow traces (above the
+    threshold or the flow's p95), new shapes, and the first 10 traces per flow per hour.
+  - The rest is kept at the base rate.
+  - The raw record of a dropped trace is deleted, and parts that arrive later are dropped too.
+  - The panel marks these traces as summary only.
+- **Head sampling** (in the app, optional): set `LANTHRA_SAMPLE_RATE` and
+  `NEXT_PUBLIC_LANTHRA_SAMPLE_RATE` to the same rate. Counts are scaled by `1/rate` and shown with `~`
+  as estimates.
+- **Open without sign-in:** `/healthz`, `/api/auth/*`, the panel's files, and the ingest endpoints,
+  which are guarded by keys. Everything else needs sign-in.
 
-| Uç | Ne |
-|----|----|
-| `POST /v1/traces` | OTLP izleri: protobuf ya da JSON, gzip'li ya da değil |
-| `POST /v1/logs`, `/v1/metrics` | Kabul edilir, henüz saklanmaz (F1.5, F1.6) |
-| `GET /healthz` | Canlılık |
-| `GET /readyz` | Hazır olma: kuyruk doluluğu, depolama, alım sayaçları |
-| `POST /api/data/erase` | Bir kişinin verisini sil: `{"session": "..."}` ya da `{"user": "<uygulamanın kullanıcı kimliği>"}` (yönetici) |
-| `GET /metrics` | Prometheus biçiminde sunucu ölçümleri (sunucu kipinde okuma belirteci) |
-| `POST /ingest/sourcemaps?release=&path=` | Kaynak haritası yükleme (sunucu kipinde gizli anahtar) |
-| `GET /api/sourcemaps` | Yüklenmiş sürümler |
-| `/mcp?project=&env=` | MCP; proje ve ortam verilmezse sunucunun varsayılanı |
-| `GET /api/envs` | Projenin ortamları (panelin ortam seçicisi) |
-| `GET /api/auth/state`, `POST /api/auth/{setup,login,logout,password}` | Sunucu kipi girişi |
-| `GET/POST /api/tokens`, `DELETE /api/tokens/{id}` | Kişisel belirteçler |
-| `GET/POST /api/keys`, `POST /api/keys/{id}/revoke` | Alım anahtarları (yönetici) |
-| `GET/POST /api/users`, `GET /api/audit` | Kişiler ve denetim kaydı (yönetici) |
-| `GET /api/setup` | Kurulum ekranı: hangi servisler veri gönderiyor, ajan araçları ve kancalar en son ne zaman kullanıldı |
-| `POST /api/hooks/{ajan}/{olay}` | Ajan kancası (`user-prompt-submit`, `session-start`): oturuma eklenecek kısa bağlam (docs/09 §3) |
-| `GET /api/version` | Sürüm, şema sürümü, panelin gösterdiği proje ve ortam (`lanthra doctor` kullanır) |
-| `GET /api/traces?limit=50&project=&env=` | Son izler |
-| `GET /api/traces/{trace_id}` | Bir izin bütün span'leri ve istisnaları |
-| `POST /ingest/browser` | `@lanthra/browser` olayları (eylem, istek, açılış, hata) |
-| `GET /api/flows`, `GET /api/flows/{id}` | Akışlar (F3): adımlar, dallar, son çalıştırmalar |
-| `GET /api/issues`, `GET /api/issues/{n}` | Sorunlar (F5): başlık, adım, dosya:satır, olaylar, durum geçmişi |
-| `POST /api/issues/{n}/state` | `{"state": "Yok sayıldı"}` ya da `{"state": "yok_sayildi"}`; panelden izinli geçişler |
-| `GET /api/issues/{n}/prompt?lang=tr` | Sorunun hazır istemi (uzun, kısa) ve `claude-cli://` / `vscode://` bağlantıları; göndermeden önizleme |
-| `POST /api/issues/{n}/dispatch` | `{"via": "baglanti" \| "vscode" \| "kopya" \| "mcp", "note": "…"}`; gönderim kaydı, sorun `Gönderildi` |
-| `/mcp` | MCP (streamable HTTP): `get_setup_status`, `list_issues`, `get_issue`, `list_flows`, `get_flow`, `get_trace`, `mark_fix_attempted`, `ignore_issue` |
+## Endpoints
 
-## Paketler
-
-| Paket | Görev | Durum |
-|-------|-------|-------|
-| `internal/config` | Ortam değişkenlerinden ayarlar | F1.2 |
-| `internal/ingest` | OTLP/HTTP alımı, OTLP/JSON'daki onaltılık kimliklerin doğru çözümü (R53), gzip, boyut sınırı, CORS, 503 + `Retry-After` | F1.3, F1.4, F1.8, F1.9, F1.10 (kısmen) |
-| `internal/normalize` | Eski ve yeni OpenTelemetry adlarını tek alana çevirme; Supabase REST çağrılarını veri adımına çevirme; istisna olaylarını ayırma | F1.11, F0.18 |
-| `internal/scrub` | Başlıklar, sorgu değerleri, SQL değişmezleri, e-posta ve belirteç maskeleme | F1.12 |
-| `internal/store` | Depolama arayüzü, SQLite uygulaması, şema göçleri, yazma kuyruğu, saklama | F1.13–F1.17 |
-| `internal/api` | Sağlık ve ham okuma uçları | F1.18, F1.23 |
-| `internal/flows`, `flows/engine` | Akış çıkarımı ve artımlı motor | F3 |
-| `internal/issues`, `internal/symbolicate` | Sorun kök nedeni, parmak izi, gürültü; stack ayrıştırma ve kaynak haritası çözümü | F5 |
-| `internal/plain` | Sade dil kataloğu, adım ve akış adları | F6 |
-| `internal/prompt`, `dispatch`, `mcp` | İstem üretimi, ajana gönderim, MCP sunucusu | F7 |
-| `internal/perf` | Boş | F8 |
-
-## F1'de kalanlar
-
-OTLP/gRPC (F1.7), günlük ve ölçüm saklama (F1.5, F1.6), istek hızı sınırları (F1.10), Docker imajı ve compose (F1.20, F1.21), gerçek paket gövdeleriyle altın dosya testleri (F1.22).
-
-## Komutlar
-
-| Komut | Ne yapar |
+| Endpoint | What |
 | --- | --- |
-| `lanthra` | Sunucuyu başlatır |
-| `lanthra backup <klasör>` | Çalışırken tutarlı yedek: veritabanı, kullanıcı tuzu, kaynak haritaları |
-| `lanthra restore <klasör> [--force]` | Durmuş sunucuya geri yükler; `--force` mevcut veriyi kenara alır |
-| `lanthra health` | `/healthz` denetimi (konteyner HEALTHCHECK) |
-| `lanthra version` | Sürüm |
+| `POST /v1/traces` | OTLP traces: protobuf or JSON, gzipped or not |
+| `POST /v1/logs`, `/v1/metrics` | Accepted, not stored yet |
+| `GET /healthz` | Liveness |
+| `GET /readyz` | Readiness: queue, storage and ingest counters |
+| `POST /api/data/erase` | Delete one person's data: `{"session": "..."}` or `{"user": "<the app's user id>"}` (admin) |
+| `GET /metrics` | Server metrics in Prometheus format (a read token in server mode) |
+| `POST /ingest/sourcemaps?release=&path=` | Source map upload (the secret key in server mode) |
+| `GET /api/sourcemaps` | Uploaded releases |
+| `/mcp?project=&env=` | MCP (streamable HTTP): `get_setup_status`, `list_issues`, `get_issue`, `list_flows`, `get_flow`, `get_trace`, `mark_fix_attempted`, `verify_fix`, `ignore_issue`. Without project and env, the server's defaults |
+| `GET /api/envs` | The project's environments |
+| `GET /api/auth/state`, `POST /api/auth/{setup,login,logout,password}` | Server mode sign-in |
+| `GET/POST /api/tokens`, `DELETE /api/tokens/{id}` | Personal tokens |
+| `GET/POST /api/keys`, `POST /api/keys/{id}/revoke` | Ingest keys (admin) |
+| `GET/POST /api/users`, `GET /api/audit` | People and the audit log (admin) |
+| `GET /api/setup` | Setup screen: which services send data, when the agent tools and hooks were last used |
+| `POST /api/hooks/{agent}/{event}` | Agent hook (`user-prompt-submit`, `session-start`): short context for the session |
+| `GET /api/version` | Version, schema version, and the project and environment the panel shows (used by `lanthra doctor`) |
+| `GET /api/traces?limit=50&project=&env=` | Recent traces |
+| `GET /api/traces/{trace_id}` | Every span and exception of one trace |
+| `POST /ingest/browser` | Events from `@lanthra/browser` (action, request, page load, error) |
+| `GET /api/flows`, `GET /api/flows/{id}` | Flows: steps, variants, recent runs |
+| `GET /api/issues`, `GET /api/issues/{n}` | Issues: title, step, file:line, occurrences, state history |
+| `POST /api/issues/{n}/state` | `{"state": "Yok sayıldı"}` or `{"state": "yok_sayildi"}` (ignored); the changes the panel allows |
+| `GET /api/issues/{n}/prompt?lang=en` | The issue's ready prompt (long and short) with `claude-cli://` and `vscode://` links; a preview that sends nothing |
+| `POST /api/issues/{n}/dispatch` | `{"via": "baglanti" \| "vscode" \| "kopya" \| "mcp", "note": "…"}` (link, VS Code, copy, MCP): records the hand-off; the issue becomes `Gönderildi` (sent) |
 
-Şema değişen bir sürüme geçilirken eski veritabanının kopyası `lanthra-yukseltme-oncesi-v<N>.db` olarak yanında tutulur (son 3).
+## Packages
+
+| Package | Job |
+| --- | --- |
+| `lanthra` | Assembles the server; the surface for programs that embed it, with the extension points in `extend.go` |
+| `internal/config` | Settings from environment variables |
+| `internal/ingest` | OTLP/HTTP and browser ingest: gzip, size limit, CORS, quota, 503 with `Retry-After` |
+| `internal/normalize` | Turns old and new OpenTelemetry names into one field, Supabase REST calls into data steps, and separates exceptions |
+| `internal/scrub` | Masks headers, query values, SQL literals, e-mails, tokens and other personal data |
+| `internal/store` | Storage interface, SQLite implementation, migrations, write queue, retention |
+| `internal/auth` | Accounts, sessions, tokens, ingest keys, audit log |
+| `internal/api` | REST API, health and raw reads |
+| `internal/flows`, `flows/engine` | Flow extraction, the incremental engine and tail sampling |
+| `internal/issues`, `internal/symbolicate`, `internal/sourcemaps` | Root cause, fingerprint and noise rules; stack parsing and source maps |
+| `internal/plain` | Plain-language catalog, step and flow names |
+| `internal/prompt`, `dispatch`, `mcp` | Prompts, hand-off to the agent, MCP server |
+| `internal/web` | Serves the panel (built from `ui/`) |
+
+Not there yet: OTLP/gRPC, and storing logs and metrics.
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `lanthra` | Starts the server |
+| `lanthra backup <folder>` | A consistent backup while running: database, user salt, source maps |
+| `lanthra restore <folder> [--force]` | Restores into a stopped server; `--force` moves the current data aside |
+| `lanthra health` | Checks `/healthz` (the container's HEALTHCHECK) |
+| `lanthra version` | Version |
+
+Before moving to a version with a new schema, the server keeps a copy of the old database next to it
+as `lanthra-yukseltme-oncesi-v<N>.db` (the last 3).

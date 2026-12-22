@@ -1,0 +1,40 @@
+# Lanthra in server mode on Dokploy (a "Docker Compose" app). Steps: deploy/dokploy/README.md.
+# Dokploy's Traefik terminates HTTPS: add the domain in the app's Domains tab (service "lanthra",
+# port 4400). Dokploy then joins this service to dokploy-network itself, so it is not named here,
+# and the same file also runs locally with `docker compose up`.
+services:
+  lanthra:
+    build:
+      context: ../..
+      args:
+        LANTHRA_VERSION: ${LANTHRA_VERSION:-0.1.0} # the released server to install
+    restart: unless-stopped
+    # Only Traefik reaches Lanthra; no port is published on the host.
+    expose:
+      - "4400"
+    environment:
+      LANTHRA_MODE: server
+      LANTHRA_PORT: 4400
+      # OTLP (/v1/*) is served on 4400 too, behind the same domain; the separate 4318 port is off.
+      LANTHRA_OTLP_PORT: 0
+      LANTHRA_PROJECT: ${LANTHRA_PROJECT:-app}
+      # Traefik's address on dokploy-network. Narrow it to that network's subnet on your server:
+      #   docker network inspect dokploy-network --format '{{(index .IPAM.Config 0).Subnet}}'
+      LANTHRA_TRUSTED_PROXIES: ${LANTHRA_TRUSTED_PROXIES:-10.0.0.0/8,172.16.0.0/12}
+      LANTHRA_ALLOWED_ORIGINS: ${LANTHRA_APP_ORIGINS:-} # your apps' origins, for browser data
+      LANTHRA_RETENTION_HOURS: ${LANTHRA_RETENTION_HOURS:-336} # 14 days
+      LANTHRA_MAX_DISK_MB: ${LANTHRA_MAX_DISK_MB:-20000}
+      LANTHRA_PROJECT_SPANS_PER_SEC: ${LANTHRA_PROJECT_SPANS_PER_SEC:-2000}
+      LANTHRA_LANG: ${LANTHRA_LANG:-en}
+    # A named volume: Dokploy's volume backups work only with named volumes, not ../files mounts.
+    volumes:
+      - lanthra-data:/data
+    healthcheck:
+      test: ["CMD", "/lanthra", "health"]
+      interval: 30s
+      timeout: 3s
+      start_period: 10s
+      retries: 3
+
+volumes:
+  lanthra-data:

@@ -1,4 +1,4 @@
-# Docker build context is the repository root (the image builds the panel too).
+# Docker build context is the repository root.
 **/node_modules
 **/.next
 **/bin
@@ -8,6 +8,8 @@
 .git
 .claude
 release
+ui/build
+ui/.svelte-kit
 data
 **/.env
 **/.env.*

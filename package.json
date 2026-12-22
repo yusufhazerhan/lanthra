@@ -8,7 +8,8 @@
   },
   "workspaces": [
     "packages/js/*",
-    "examples/*"
+    "examples/*",
+    "ui"
   ],
   "scripts": {
     "check": "biome check .",
@@ -16,10 +17,12 @@
     "licenses": "node scripts/lisans-denetimi.mjs",
     "licenses:notices": "node scripts/lisans-denetimi.mjs --notices",
     "test": "node --test \"scripts/*.test.mjs\" \"scripts/hooks/*.test.mjs\" \"packages/js/cli/src/*.test.js\" \"packages/js/react-native/test/*.test.mjs\" \"packages/js/node/test/*.test.mjs\"",
+    "build:ui": "npm run build --workspace lanthra-ui && node scripts/copy-ui.mjs",
+    "check:ui": "npm run check --workspace lanthra-ui",
     "build:js": "npm run build --workspace @lanthra/browser && npm run build --workspace @lanthra/node && npm run build --workspace @lanthra/next && npm run build --workspace @lanthra/react-native",
     "prepare": "git config core.hooksPath scripts/git-hooks || true",
     "test:go": "cd server && go vet ./... && go test ./...",
-    "verify": "npm run check && npm run build:js && npm test && npm run test:go && npm run licenses"
+    "verify": "npm run check && npm run build:js && npm test && npm run check:ui && npm run test:go && npm run licenses"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9"

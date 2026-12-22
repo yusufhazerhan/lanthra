@@ -17,6 +17,8 @@
       "!**/testdata",
       "!**/*.svelte",
       "!server/internal/web/dist",
+      "!ui/.svelte-kit",
+      "!ui/build",
       "!**/supabase/.temp"
     ]
   },

@@ -2,7 +2,7 @@
   "name": "kucuk-dukkan-next",
   "version": "0.0.0",
   "private": true,
-  "description": "Küçük Dükkân örnek uygulaması: Next.js + Supabase (docs/16-test-stratejisi.md)",
+  "description": "Küçük Dükkân example app: Next.js + Supabase",
   "license": "Apache-2.0",
   "scripts": {
     "dev": "next dev --port 3000",
@@ -11,7 +11,7 @@
     "db:start": "supabase start",
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
-    "odeme": "node ../ortak/odeme-servisi.mjs",
+    "payment": "node ../shared/payment-service.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

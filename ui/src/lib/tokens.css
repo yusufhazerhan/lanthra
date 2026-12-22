@@ -1,0 +1,204 @@
+/* Ember design tokens (docs/10-arayuz-ve-deneyim.md §2). Components never hard-code colours. */
+@import "./fonts.css";
+
+:root {
+  --zemin: #faf7f2;
+  --yuzey: #ffffff;
+  --gomuk: #f3eee7;
+  --murekkep: #1c1917;
+  --murekkep-2: #57534e;
+  --murekkep-3: #6b635c;
+  --cizgi: #e7e0d8;
+  --cizgi-koyu: #cfc5ba;
+  --baglanti: #c2410c;
+  --gonderildi: #ffedd5;
+  --gonderildi-yazi: #9a3412;
+  --hata: #be123c;
+  --hata-yazi: #ffffff; /* text on --hata */
+  --hata-acik: #fff1f2;
+  --yavas: #7a4a00;
+  --yavas-acik: #fff1cc;
+  --dogrulandi: #0a6b5e;
+  --dogrulandi-acik: #e0f2ee;
+  --kod-zemin: #1c1917;
+  --kod-yazi: #f3eee7;
+  --marka-gradyan: linear-gradient(135deg, #f4621f 0%, #ff8a3d 55%, #ffb45c 100%);
+  --marka-gradyan-uzeri: linear-gradient(135deg, #e55418 0%, #ff7a2b 55%, #ffa54a 100%);
+  --marka-yazi: #1c1917;
+  --marka: #f4621f; /* flat brand orange: the lit station in the mark, small accents */
+  --marka-yazi-tipi: "Archivo", var(--sans); /* the wordmark only */
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --zemin: #141110;
+    --yuzey: #1e1a17;
+    --gomuk: #292420;
+    --murekkep: #f5f0eb;
+    --murekkep-2: #c9c1b8;
+    --murekkep-3: #a8a29e;
+    --cizgi: #3a332d;
+    --cizgi-koyu: #57504a;
+    --baglanti: #fb923c;
+    --gonderildi: #3b2112;
+    --gonderildi-yazi: #fdba74;
+    --hata: #fb7185;
+    --hata-yazi: #1c1917;
+    --hata-acik: #3b1219;
+    --yavas: #fcd34d;
+    --yavas-acik: #33270b;
+    --dogrulandi: #5eead4;
+    --dogrulandi-acik: #0f2e2a;
+    --kod-zemin: #0d0b0a;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --zemin: #141110;
+  --yuzey: #1e1a17;
+  --gomuk: #292420;
+  --murekkep: #f5f0eb;
+  --murekkep-2: #c9c1b8;
+  --murekkep-3: #a8a29e;
+  --cizgi: #3a332d;
+  --cizgi-koyu: #57504a;
+  --baglanti: #fb923c;
+  --gonderildi: #3b2112;
+  --gonderildi-yazi: #fdba74;
+  --hata: #fb7185;
+  --hata-yazi: #1c1917;
+  --hata-acik: #3b1219;
+  --yavas: #fcd34d;
+  --yavas-acik: #33270b;
+  --dogrulandi: #5eead4;
+  --dogrulandi-acik: #0f2e2a;
+  --kod-zemin: #0d0b0a;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--zemin);
+  color: var(--murekkep);
+  font: 400 14px / 20px var(--sans);
+}
+
+a {
+  color: var(--baglanti);
+}
+
+:focus-visible {
+  outline: 2px solid var(--baglanti);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 28px;
+  line-height: 36px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+h2 {
+  margin: 0;
+  font-size: 17px;
+  line-height: 24px;
+  font-weight: 600;
+}
+
+.lede {
+  margin: 0;
+  color: var(--murekkep-2);
+  font-size: 15px;
+  line-height: 22px;
+  max-width: 70ch;
+}
+
+.mono {
+  font-family: var(--mono);
+  font-size: 13px;
+}
+
+.muted {
+  color: var(--murekkep-2);
+}
+
+.panel {
+  background: var(--yuzey);
+  border: 1px solid var(--cizgi);
+  border-radius: 8px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 8px;
+  border: 1px solid var(--cizgi-koyu);
+  background: var(--yuzey);
+  color: var(--murekkep);
+  font: 500 14px / 1 var(--sans);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  border: 0;
+  background: var(--marka-gradyan);
+  color: var(--marka-yazi);
+  font-weight: 600;
+  box-shadow:
+    0 1px 2px rgba(194, 65, 12, 0.25),
+    0 4px 12px rgba(244, 98, 31, 0.18);
+}
+
+.btn-primary:hover {
+  background: var(--marka-gradyan-uzeri);
+}
+
+pre.code {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--kod-zemin);
+  color: var(--kod-yazi);
+  font: 400 12.5px / 1.55 var(--mono);
+  white-space: pre-wrap;
+  overflow-x: auto;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The broken step draws the eye three times, then holds still: nothing blinks on (docs/10 §7). */
+  .pulse {
+    animation: pulse 1.8s ease-in-out 3;
+  }
+  @keyframes pulse {
+    0%,
+    100% {
+      box-shadow: 0 0 0 0 rgba(190, 18, 60, 0.35);
+    }
+    50% {
+      box-shadow: 0 0 0 7px rgba(190, 18, 60, 0);
+    }
+  }
+}

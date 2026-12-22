@@ -1,5 +1,5 @@
-# Lanthra server image. The panel ships only inside the released server binaries, so the image
-# takes the binary from its npm package (@lanthra/server-linux-*) rather than compiling server/.
+# Lanthra server image. It installs the released server, panel included, from its npm package
+# (@lanthra/server-linux-*); it does not compile server/ or ui/ from this checkout.
 #   docker build -t lanthra .
 #   docker run -d --name lanthra -p 127.0.0.1:4400:4400 -p 127.0.0.1:4318:4318 -v lanthra-data:/data lanthra
 FROM --platform=$BUILDPLATFORM node:22-slim AS fetch

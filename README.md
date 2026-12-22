@@ -6,7 +6,7 @@ You build your app with an AI agent and you do not read the code. When something
 shows you what happened in plain words, on a map of what your users actually do. It hands the
 problem to your agent as a ready job. Then it checks real traffic to confirm the fix actually held.
 
-![Lanthra finds a failing flow, explains it in plain words and prepares the job for your agent](.github/assets/demo.gif)
+![Lanthra finds a failing flow, explains it in plain words, prepares the job for your agent and confirms the fix](.github/assets/demo.gif)
 
 - **Plain words, not stack traces.** You see "The checkout broke: the payment service did not
   answer". Your agent sees the file and line.
@@ -68,15 +68,20 @@ is the easier path.
 
 ### Try it without your own app
 
-The repository has a small shop, Küçük Dükkân, with known bugs you can switch on:
-[examples/kucuk-dukkan-next](examples/kucuk-dukkan-next/README.md) (Next.js + Supabase),
-[examples/kucuk-dukkan-express](examples/kucuk-dukkan-express/README.md) and
-[examples/kucuk-dukkan-dotnet](examples/kucuk-dukkan-dotnet/README.md).
+The repository has a small shop, Küçük Dükkân (Turkish for "little shop"), with known bugs you can
+switch on:
+
+| Example | You need |
+| --- | --- |
+| [ASP.NET Core](examples/kucuk-dukkan-dotnet/README.md) | The .NET SDK; no Docker, no database server |
+| [Next.js + Supabase](examples/kucuk-dukkan-next/README.md) | Node.js and Docker |
+| [Express + Postgres](examples/kucuk-dukkan-express/README.md) | Node.js and Docker (it uses the same Supabase database) |
 
 ## What you see
 
 Every problem gets one page: what happened in plain words, where in the flow it broke, the file
-and line in your code, and a ready job for your agent.
+and line in your code, and a ready job for your agent. The panel is in
+English or Turkish.
 
 ![An issue in the Lanthra panel](.github/assets/issue.png)
 
@@ -99,12 +104,29 @@ your app ──(OpenTelemetry + a small browser script)──▶ Lanthra (one bi
 - The server turns traces into **flows** (what users do) and **issues** (one root cause each). It
   explains them in plain language and serves the agent through MCP and hooks.
 
-## Production
+## How it differs from Sentry's tools
 
-Run the same server in **server mode** to watch a live app. This turns on accounts, per-project
-keys, an audit log, sampling that never drops errors, and source map uploads so minified errors
-still point to your code. Start it with `LANTHRA_MODE=server` behind an HTTPS proxy; the settings are
-listed in [server/README.md](server/README.md) (Turkish for now).
+If you read stack traces comfortably, or your team already uses Sentry, its tools may suit you better:
+
+- [`sentry local`](https://cli.sentry.dev/migrating-from-spotlight/) (the successor of Spotlight)
+  shows errors, traces and logs from Sentry SDKs on your own machine while you develop.
+- [Sentry's MCP server](https://github.com/getsentry/sentry-mcp) connects your agent to the
+  issues in a hosted or self-hosted Sentry.
+
+Lanthra is for people who build with an agent and do not read the code. It starts from what the user
+was doing, not from the exception, and explains the problem in plain words. An issue is marked fixed by
+three clean runs of the same flow, not by someone saying it is done. It is also much younger and
+supports far fewer stacks.
+
+## Production: not only on your machine
+
+Run the same server in **server mode**, on a machine of your own, to watch a live app. This turns on
+accounts, per-project keys, an audit log, sampling that never drops errors, and source map uploads so
+minified errors still point to your code.
+
+[deploy/](deploy/README.md) has ready setups with automatic HTTPS: Docker with Caddy, or Dokploy. It
+also shows how to connect an app on Vercel, Railway or any other host. All settings are in
+[server/README.md](server/README.md).
 
 ## Status
 
@@ -113,12 +135,19 @@ by many people. Expect rough edges, and please [open an issue](https://github.co
 when something does not work: the plain-words explanation, your stack and `npx lanthra doctor`
 output help most.
 
+## What is open source
+
+Everything you run: the server, the panel, the packages, the CLI, the Claude Code plugin, the deploy
+recipes and the examples are in this repository under Apache-2.0.
+
 ## Repository
 
 | Folder | What |
 | --- | --- |
 | `server/` | Go server: ingest, storage, flow and issue engines, API, MCP |
 | `packages/js/` | `lanthra` CLI, `@lanthra/next`, `@lanthra/node`, `@lanthra/browser`, `@lanthra/react-native` |
+| `ui/` | The panel (SvelteKit), embedded in the server |
+| `deploy/` | Server mode with automatic HTTPS (Docker + Caddy, or Dokploy) |
 | `plugin/` | Claude Code plugin |
 | `examples/` | Küçük Dükkân example apps with switchable, known bugs |
 

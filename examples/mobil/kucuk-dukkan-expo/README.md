@@ -20,15 +20,15 @@ Start the Next.js example (port 3000, with `npm run db:start` there first) and L
 | --- | --- | --- |
 | `EXPO_PUBLIC_API` | `http://localhost:3000` | The Next.js example's address |
 | `EXPO_PUBLIC_LANTHRA_ENDPOINT` | `http://localhost:4400` | Lanthra; on the Android emulator `http://10.0.2.2:4400` |
-| `EXPO_PUBLIC_KD_ANAHTARLAR` | empty | Phone-side bug switches, e.g. `M1,M2` |
+| `EXPO_PUBLIC_KD_SWITCHES` | empty | Phone-side bug switches, e.g. `M1,M2` |
 
 | Switch | What breaks |
 | --- | --- |
 | M1 | The product screen reads the price from a field that does not exist (TypeError on render) |
-| M2 | "Sepete ekle" calls the wrong port; the request fails and the rejected promise is not caught |
+| M2 | "Add to cart" calls the wrong port; the request fails and the rejected promise is not caught |
 | H1 (server) | Turn on in the Next.js example: opening a product without a description fails on the server |
 
-"Sepete ekle" answers 401 here (the cart needs a signed-in website session): that is expected and
+"Add to cart" answers 401 here (the cart needs a signed-in website session): that is expected and
 still shows the tap and its request as one flow.
 
 `lanthra init` was run on this app to set it up (it wrapped `app/_layout.tsx`); the repository

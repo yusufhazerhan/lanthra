@@ -28,7 +28,9 @@ Thumbs.db
 .idea/
 .claude/settings.local.json
 
-# Panel build output (built in the internal repository)
+# Panel build output (npm run build:ui)
+/ui/build/
+/ui/.svelte-kit/
 !/server/internal/web/dist/
 /server/internal/web/dist/*
 !/server/internal/web/dist/.gitkeep

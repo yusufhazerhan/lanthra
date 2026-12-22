@@ -6,22 +6,22 @@ import './globals.css';
 
 export const metadata: Metadata = {
   title: 'Küçük Dükkân',
-  description: 'Lanthra örnek uygulaması (Next.js + Supabase)',
+  description: 'Lanthra example app (Next.js + Supabase)',
 };
 
-export default function Duzen({ children }: { children: ReactNode }) {
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="tr">
+    <html lang="en">
       <body>
-        <header className="ust">
+        <header className="top">
           <Link href="/" className="logo">
             Küçük Dükkân
           </Link>
           <nav>
-            <Link href="/">Ürünler</Link>
-            <Link href="/sepet">Sepet</Link>
-            <Link href="/siparisler">Siparişlerim</Link>
-            <Link href="/giris">Giriş</Link>
+            <Link href="/">Products</Link>
+            <Link href="/cart">Cart</Link>
+            <Link href="/orders">My orders</Link>
+            <Link href="/login">Sign in</Link>
           </nav>
         </header>
         <main>{children}</main>

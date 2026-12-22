@@ -58,11 +58,9 @@ func Handler() http.Handler {
 	})
 }
 
-// notBuilt is shown by a server built from this repository: the panel ships only inside the
-// released binaries.
+// notBuilt is shown when the binary was built without the panel (no npm run build:ui).
 const notBuilt = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Lanthra</title></head>
 <body style="font-family: system-ui, sans-serif; padding: 32px">
 <h1>Lanthra</h1>
-<p>This server was built from source, which does not include the panel. The released server
-(<code>npx lanthra dev</code> or the Docker image) has it.
+<p>The panel is not built into this binary. Run <code>npm run build:ui</code> in the repository, then rebuild the server.
 The API works: <a href="/api/issues">/api/issues</a>, <a href="/api/flows">/api/flows</a>.</p></body></html>`

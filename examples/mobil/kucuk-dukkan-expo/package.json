@@ -2,7 +2,7 @@
   "name": "kucuk-dukkan-expo",
   "version": "0.0.0",
   "private": true,
-  "description": "Küçük Dükkân mobil: Expo Router uygulaması, @lanthra/react-native deneme yatağı",
+  "description": "Küçük Dükkân mobile: an Expo Router app, the test bed for @lanthra/react-native",
   "license": "Apache-2.0",
   "main": "expo-router/entry",
   "scripts": {

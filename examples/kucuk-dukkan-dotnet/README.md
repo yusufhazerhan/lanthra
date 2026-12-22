@@ -23,7 +23,7 @@ settings matter for Lanthra:
 | H2 | Adding a product that does not exist (InvalidOperationException from `First()`) |
 | Y1 | Stock is read with one query per product (N+1) |
 
-Turn switches on with the `KD_ANAHTARLAR=H1,Y1` environment variable, or at run time:
-`curl -X POST localhost:3200/api/anahtarlar -H 'content-type: application/json' -d '{"Y1":true}'`.
+Turn switches on with the `KD_SWITCHES=H1,Y1` environment variable, or at run time:
+`curl -X POST localhost:3200/api/switches -H 'content-type: application/json' -d '{"Y1":true}'`.
 
 `LANTHRA_ENDPOINT` points the app at another Lanthra server (default `http://localhost:4400`).

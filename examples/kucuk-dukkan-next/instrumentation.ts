@@ -1,4 +1,4 @@
-// Lanthra sunucu tarafı kaydı (F2). LANTHRA_DISABLED=1 ile kapatılır.
+// Lanthra's server-side recording. LANTHRA_DISABLED=1 turns it off.
 import { registerLanthra } from '@lanthra/next';
 
 export async function register() {

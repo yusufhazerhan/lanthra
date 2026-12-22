@@ -1,0 +1,11 @@
+# Caddy terminates TLS (certificates are automatic) and forwards to Lanthra.
+{$LANTHRA_DOMAIN} {
+	encode zstd gzip
+	header Strict-Transport-Security "max-age=31536000; includeSubDomains"
+	request_body {
+		max_size 64MB # source map uploads; OTLP bodies are smaller
+	}
+	reverse_proxy lanthra:4400 {
+		flush_interval -1 # MCP streams responses
+	}
+}
