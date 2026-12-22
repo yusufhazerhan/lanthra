@@ -15,6 +15,8 @@
   const envNow = $derived(scope.env || envDefault);
 
   let projects = $state<string[]>([]);
+  // Roles are per project and this person has none yet.
+  let noProject = $state(false);
   // The project's own limits (set by a program that embeds the server) sample its ordinary traces.
   let sampling = $state(false);
   let projectDefault = $state('');
@@ -26,6 +28,7 @@
       projectDefault = r.default;
       projects = [...new Set([r.default, ...r.projects.map((p) => p.project)])].filter(Boolean);
       auth.perProject = r.projects.some((p) => p.role);
+      noProject = projects.length === 0;
       // The server's default project may be hidden (per-project roles): show the first one the
       // person may see instead of an empty screen.
       if (!projects.includes(projectNow) && projects.length > 0) {
@@ -160,6 +163,9 @@
 <main class:bare>
   {#if !bare && sampling}
     <p class="sampling" role="status"><strong>{t('samplingOn')}</strong> {t('samplingOnHint')}</p>
+  {/if}
+  {#if !bare && signedIn && noProject}
+    <p class="sampling" role="status"><strong>{t('noProjectTitle')}</strong> {t('noProjectHint')}</p>
   {/if}
   {#if bare || (auth.loaded && signedIn)}
     {@render children()}

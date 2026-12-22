@@ -72,6 +72,16 @@ your shell environment as `LANTHRA_TOKEN`, and run `npx lanthra init --endpoint 
 in the app's repository. The project's `.mcp.json` then reads the token from the environment; the
 token itself is never written to a file.
 
+## 6. Alerts and workspaces (optional)
+
+- **Alerts:** in **Settings → Alerts**, paste a Slack, Discord or web hook address and press "Send a
+  test". For e-mail, set the `LANTHRA_SMTP_…` values in `.env` and run `docker compose up -d`.
+- **Workspaces:** when not everyone should see every project, for example because each customer has
+  their own app, group projects in **Settings → Workspaces** and add people to them. From the first
+  workspace on, people who are not server admins see only the projects of their own workspaces.
+
+Both need a server version newer than 0.1.2.
+
 ## Operations
 
 | Task | How |
@@ -83,7 +93,8 @@ token itself is never written to a file.
 | Retention | `LANTHRA_RETENTION_HOURS` (default here: 14 days) and `LANTHRA_MAX_DISK_MB` (oldest raw data goes first) |
 | Sampling | On by default in server mode: errors, slow runs, new variants and runs awaiting verification are always kept; counts stay exact. See `server/README.md` |
 | Quota | `LANTHRA_PROJECT_SPANS_PER_SEC` (default 2000 per project); over it, senders are asked to retry later |
-| Audit log | Settings → Audit log: sign-ins, keys, tokens, issue actions |
+| Alerts | `lanthra_alerts_24h` in `/metrics` counts sent and failed ones; Settings → Alerts lists the latest |
+| Audit log | Settings → Audit log: sign-ins, keys, tokens, workspaces, alert rules, issue actions |
 
 ## Security checklist
 
@@ -92,4 +103,5 @@ token itself is never written to a file.
 - [ ] `LANTHRA_APP_ORIGINS` lists only your app's origins.
 - [ ] The first admin uses a strong password; other people get the least role they need.
 - [ ] The secret key lives only in your app host's secret settings.
+- [ ] Backups are private: they hold web hook addresses and their signing keys.
 - [ ] Backups are copied off the machine and a restore has been tried once.

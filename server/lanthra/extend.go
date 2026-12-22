@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/yusufhazerhan/lanthra/server/internal/alerts"
 	"github.com/yusufhazerhan/lanthra/server/internal/auth"
 	"github.com/yusufhazerhan/lanthra/server/internal/ingest"
 	"github.com/yusufhazerhan/lanthra/server/internal/issues"
@@ -27,7 +28,7 @@ import (
 // filters the project list. A false answer looks like a project that does not exist (404).
 //
 // The default is the built-in accounts (local mode: no login; server mode: sessions, tokens and
-// server-wide roles), under which everyone signed in sees every project. A custom Identity also
+// roles), under which everyone signed in sees every project until the server has workspaces. A custom Identity also
 // replaces the built-in account routes (/api/auth/*, /api/tokens, /api/keys, /api/users,
 // /api/audit); add your own with Options.Routes.
 type Identity interface {
@@ -49,7 +50,8 @@ const (
 // server, but each sees only the projects Members gives them a role in, and may do there only
 // what that role allows (for example team membership). Personal tokens are capped as
 // always: never admin, and a read token only reads. The server-wide role then guards only
-// server-wide things: people, the audit log and /metrics need a server admin.
+// server-wide things: people, the audit log and /metrics need a server admin. The default is the
+// built-in workspaces.
 type Members interface {
 	// Role is u's role in project: RoleViewer, RoleDeveloper, RoleAdmin, or "" when u may not
 	// see it. It is asked on every project request, so it should be fast.
@@ -158,8 +160,8 @@ func (q bothQuota) Allow(project string, n int) bool {
 	return q.builtin.Allow(project, n) && q.extra.Allow(project, n)
 }
 
-// builtinIdentity is the open server's accounts. Without Members roles are server-wide, so every
-// signed-in caller sees every project.
+// builtinIdentity is the open server's accounts; roles are per project under Members or with
+// workspaces, server-wide otherwise.
 type builtinIdentity struct{ svc *auth.Service }
 
 func (b builtinIdentity) Wrap(next http.Handler) http.Handler { return b.svc.Wrap(next) }
@@ -193,6 +195,24 @@ func (k resolverKeys) IngestKey(r *http.Request, kind string) (store.IngestKey, 
 	return key, true, nil
 }
 
+// listeners passes each event to several listeners in turn.
+type listeners []EventListener
+
+func (l listeners) IssueEvent(ctx context.Context, e Event) {
+	for _, x := range l {
+		x.IssueEvent(ctx, e)
+	}
+}
+
+// alertListener hands events to the built-in alerts, without the technical title: that is the
+// app's own text.
+type alertListener struct{ a *alerts.Alerter }
+
+func (l alertListener) IssueEvent(ctx context.Context, e Event) {
+	l.a.Event(ctx, alerts.Event{Kind: string(e.Kind), Project: e.Project, Env: e.Env, Issue: e.Issue, Plain: e.Plain,
+		PlainTR: e.PlainTR, Count: e.Count, Sessions: e.Sessions, Release: e.Release, At: e.At})
+}
+
 // eventFor maps a stored state change to the event listeners care about; ok=false for the rest
 // (hand-offs, manual changes).
 func eventFor(c store.IssueChange) (Event, bool) {
@@ -221,12 +241,13 @@ type events struct {
 	log    *slog.Logger
 	ch     chan Event
 	enrich func(ctx context.Context, e *Event) // fills the plain title and counts
+	done   chan struct{}                       // closed when run returns
 }
 
 const eventBacklog = 1024
 
 func newEvents(l EventListener, log *slog.Logger, st store.Store) *events {
-	e := &events{l: l, log: log, ch: make(chan Event, eventBacklog)}
+	e := &events{l: l, log: log, ch: make(chan Event, eventBacklog), done: make(chan struct{})}
 	if st != nil {
 		e.enrich = func(ctx context.Context, ev *Event) { enrichEvent(ctx, st, ev) }
 	}
@@ -261,7 +282,16 @@ func (e *events) offer(c store.IssueChange) {
 	}
 }
 
+// wait waits until run has returned, at most d: a listener may be slow to stop.
+func (e *events) wait(d time.Duration) {
+	select {
+	case <-e.done:
+	case <-time.After(d):
+	}
+}
+
 func (e *events) run(ctx context.Context) {
+	defer close(e.done)
 	for {
 		select {
 		case <-ctx.Done():

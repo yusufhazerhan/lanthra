@@ -18,6 +18,13 @@ services:
       LANTHRA_ALLOWED_ORIGINS: ${LANTHRA_APP_ORIGINS:-} # your app's origin(s), for browser data
       LANTHRA_RETENTION_HOURS: ${LANTHRA_RETENTION_HOURS:-336} # 14 days
       LANTHRA_MAX_DISK_MB: ${LANTHRA_MAX_DISK_MB:-20000}
+      LANTHRA_PUBLIC_URL: https://${LANTHRA_DOMAIN} # for the links in alerts
+      # E-mail alerts through your own mail server (optional); Slack and web hooks are set in the panel.
+      LANTHRA_SMTP_HOST: ${LANTHRA_SMTP_HOST:-}
+      LANTHRA_SMTP_PORT: ${LANTHRA_SMTP_PORT:-587}
+      LANTHRA_SMTP_USER: ${LANTHRA_SMTP_USER:-}
+      LANTHRA_SMTP_PASSWORD: ${LANTHRA_SMTP_PASSWORD:-}
+      LANTHRA_SMTP_FROM: ${LANTHRA_SMTP_FROM:-}
     volumes:
       - lanthra-data:/data
     # No published ports: only Caddy reaches Lanthra.

@@ -16,7 +16,7 @@ real traffic. Server: Go. Packages: TypeScript. Panel: SvelteKit (static, embedd
 | Path | What lives there |
 | --- | --- |
 | `server/` | Go server: OTLP ingest, SQLite store, flow and issue engines, REST API, MCP, auth, embedded panel |
-| `server/internal/<pkg>` | One concern per package (`ingest`, `normalize`, `scrub`, `store`, `flows`, `issues`, `plain`, `prompt`, `auth`, `api`, `mcp`, `web`) |
+| `server/internal/<pkg>` | One concern per package (`ingest`, `normalize`, `scrub`, `store`, `flows`, `issues`, `plain`, `prompt`, `auth`, `workspaces`, `alerts`, `api`, `mcp`, `web`) |
 | `packages/js/browser` | `@lanthra/browser`: clicks, screens, fetch, errors, traceparent |
 | `packages/js/next` | `@lanthra/next`: OpenTelemetry setup for Next.js + `<LanthraBrowser />` |
 | `packages/js/node` | `@lanthra/node`: plain Node.js servers (Express) |

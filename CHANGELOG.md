@@ -1,5 +1,30 @@
 # Changelog
 
+## Unreleased
+
+**Server mode: workspaces**
+- Group projects into workspaces and choose who sees them, with a role per workspace (Settings →
+  Workspaces). For example, a customer sees only their own app. Without a workspace nothing changes:
+  everyone who signs in sees every project.
+- With the first workspace, people who are not server admins see only the projects of their own
+  workspaces, in the panel, the API, MCP and agent hooks. Server admins see everything. The panel says
+  so before it creates the first one.
+- Left out: a workspace's own admins manage its ingest keys and alerts, but only server admins create
+  accounts and change who is in a workspace. There is no public sign-up.
+
+**Server mode: alerts**
+- Lanthra tells you when something new breaks, a fixed problem comes back or a fix did not work: by
+  e-mail through your own mail server, or to Slack, Discord or your own web hook (signed). Slowness and
+  confirmed fixes are optional. With a repeat limit and quiet hours, under Settings → Alerts.
+- An alert says what broke in plain words, with links to the issue. It never contains your app's own
+  error text.
+- New settings: `LANTHRA_PUBLIC_URL`, `LANTHRA_SMTP_HOST`, `LANTHRA_SMTP_PORT`, `LANTHRA_SMTP_USER`,
+  `LANTHRA_SMTP_PASSWORD`, `LANTHRA_SMTP_FROM` and `LANTHRA_ALERT_ALLOW_PRIVATE`.
+- Left out: alerts in local mode, and sending later what quiet hours held back.
+
+**Fixed**
+- Fields in Settings no longer overlap each other.
+
 ## 0.1.2
 
 **ASP.NET Core**

@@ -27,12 +27,14 @@ const rel = (p) => relative(root, p).replaceAll('\\', '/');
 
 // Go: outgoing HTTP clients and raw dials.
 const GO_PATTERN =
-  /\bhttp\.(Get|Post|Head|NewRequest)\(|&http\.Client\{|\bnet\.Dial|\.DialContext\(/;
+  /\bhttp\.(Get|Post|Head|NewRequest|NewRequestWithContext)\(|&http\.Client\{|\b(net|tls|smtp)\.Dial|\.DialContext\(/;
 const GO_ALLOWED = {
   'server/cmd/lanthra/main.go':
     'health subcommand asks 127.0.0.1:<port>/healthz (container HEALTHCHECK)',
   'server/cmd/lanthra-yuk/main.go':
     'load generator (development tool, not in the shipped binary); sends only to its -url flag',
+  'server/internal/alerts/send.go':
+    'alerts, server mode only: to web hooks an admin added in Settings and to LANTHRA_SMTP_HOST',
   'server/lanthra/backup.go':
     'restore refuses while 127.0.0.1:<port> answers (server still running)',
 };
@@ -48,7 +50,7 @@ const JS_ALLOWED = {
   'packages/js/cli/src/sourcemaps.js': 'uploads maps to the configured endpoint',
 };
 
-test('server makes no outbound connections except to itself', () => {
+test('server connects only to itself and to addresses its owner configured', () => {
   const hits = files('server', /\.go$/)
     .filter((f) => GO_PATTERN.test(readFileSync(f, 'utf8')))
     .map(rel);

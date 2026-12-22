@@ -203,6 +203,7 @@ var migrations = append(baseMigrations[:len(baseMigrations):len(baseMigrations)]
 	samplingMigration, // 7
 	// 8: build path to repo path map of a containerised app (docs/07 §6.1).
 	`ALTER TABLE services ADD COLUMN path_map TEXT NOT NULL DEFAULT '';`,
+	workspaceMigration, // 9: workspaces and alerts
 )
 
 // SQLite is the local store.

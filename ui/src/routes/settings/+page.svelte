@@ -1,8 +1,11 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { untrack } from 'svelte';
   import { type AuditEntry, type IngestKey, type Token, type User, ago, api } from '$lib/api';
   import { auth, canWrite, isAdmin, isServerAdmin } from '$lib/auth.svelte';
   import { i18n, t } from '$lib/i18n.svelte';
+  import AlertSettings from '$lib/settings/AlertSettings.svelte';
+  import WorkspaceSettings from '$lib/settings/WorkspaceSettings.svelte';
+  import '$lib/settings/settings.css';
 
   let tokens = $state<Token[]>([]);
   let keys = $state<IngestKey[]>([]);
@@ -42,8 +45,11 @@
     }
   }
   // Accounts, keys and the audit log exist only in server mode; a local panel has nothing to load.
-  onMount(() => {
-    if (auth.mode === 'server') load();
+  // The role in the project on screen can arrive after this page: load again when it does.
+  $effect(() => {
+    isAdmin();
+    isServerAdmin();
+    if (auth.mode === 'server') untrack(load);
   });
 
   async function act(fn: () => Promise<unknown>) {
@@ -117,17 +123,17 @@
 </div>
 
 {#if auth.mode !== 'server'}
-  <section class="panel pad">
+  <section class="panel settings">
     <h2>{t('settingsLocalTitle')}</h2>
     <p class="muted">{t('settingsLocalLede')}</p>
     <p><a href="/setup">{t('settingsLocalLink')}</a></p>
   </section>
 {:else}
 
-{#if error}<p class="err" role="alert">{error}</p>{/if}
+{#if error}<p class="settings-err" role="alert">{error}</p>{/if}
 
 {#if shown}
-  <section class="panel pad secret" aria-live="polite">
+  <section class="panel settings secret" aria-live="polite">
     <strong>{t('showOnce')}</strong>
     <div class="cmd">
       <pre class="code">{shown.value}</pre>
@@ -144,7 +150,7 @@
 {/if}
 
 {#if auth.user}
-  <section class="panel pad">
+  <section class="panel settings">
     <h2>{t('accountTitle')}</h2>
     <p>{auth.user.email} · {t(`role_${auth.user.role}`)}</p>
     <form class="row" onsubmit={changePw}>
@@ -156,7 +162,9 @@
   </section>
 {/if}
 
-<section class="panel pad">
+<AlertSettings />
+
+<section class="panel settings">
   <h2>{t('tokensTitle')}</h2>
   <p class="muted">{t('tokensLede')}</p>
   <form class="row" onsubmit={newToken}>
@@ -189,7 +197,7 @@
 </section>
 
 {#if isAdmin()}
-  <section class="panel pad">
+  <section class="panel settings">
     <h2>{t('keysTitle')}</h2>
     <p class="muted">{t('keysLede')}</p>
     <form class="row" onsubmit={newKey}>
@@ -231,7 +239,7 @@
 {/if}
 
 {#if isServerAdmin()}
-  <section class="panel pad">
+  <section class="panel settings">
     <h2>{t('usersTitle')}</h2>
     <ul class="list">
       {#each users as u (u.id)}
@@ -274,8 +282,10 @@
   </section>
 {/if}
 
+<WorkspaceSettings accounts={users.map((u) => u.email)} />
+
 {#if isAdmin()}
-  <section class="panel pad">
+  <section class="panel settings">
     <h2>{t('mapsTitle')}</h2>
     <p class="muted">{t('mapsLede')}</p>
     {#if releases.length === 0}<p class="muted">{t('noneYet')}</p>{/if}
@@ -286,7 +296,7 @@
     </ul>
   </section>
 
-  <section class="panel pad">
+  <section class="panel settings">
     <h2>{t('eraseTitle')}</h2>
     <p class="muted">{t('eraseLede')}</p>
     <form class="row" onsubmit={eraseData}>
@@ -305,7 +315,7 @@
 {/if}
 
 {#if isServerAdmin()}
-  <section class="panel pad">
+  <section class="panel settings">
     <h2>{t('auditTitle')}</h2>
     <p class="muted">{t('auditLede')}</p>
     <div class="scroll">
@@ -327,121 +337,3 @@
 {/if}
 
 {/if}
-
-<style>
-  .pad {
-    padding: 20px;
-    display: grid;
-    gap: 12px;
-  }
-  p {
-    margin: 0;
-  }
-  .err {
-    color: var(--hata);
-  }
-  .ok {
-    color: var(--dogrulandi);
-    align-self: center;
-  }
-  .secret {
-    border-color: var(--baglanti);
-  }
-  .cmd {
-    display: flex;
-    gap: 10px;
-  }
-  .cmd pre {
-    flex: 1;
-    min-width: 0;
-    word-break: break-all;
-  }
-  .row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    align-items: flex-end;
-  }
-  label {
-    display: grid;
-    gap: 6px;
-    font-weight: 500;
-    min-width: 180px;
-    flex: 1;
-  }
-  label.narrow {
-    flex: 0 1 140px;
-    min-width: 120px;
-  }
-  input,
-  select {
-    min-height: 44px;
-    padding: 0 12px;
-    border: 1px solid var(--cizgi-koyu);
-    border-radius: 8px;
-    background: var(--yuzey);
-    color: var(--murekkep);
-    font: 400 14px / 1 var(--sans);
-  }
-  .list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-  }
-  .list li {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px 12px;
-    padding: 10px 0;
-    border-top: 1px solid var(--cizgi);
-  }
-  .list li.off {
-    opacity: 0.55;
-  }
-  .list .muted {
-    flex: 1;
-    min-width: 200px;
-  }
-  .btns {
-    display: inline-flex;
-    gap: 8px;
-  }
-  .btn.small {
-    min-height: 44px;
-    padding: 0 12px;
-    font-size: 13px;
-  }
-  .tag {
-    font-size: 12px;
-    color: var(--murekkep-2);
-    border: 1px solid var(--cizgi-koyu);
-    border-radius: 4px;
-    padding: 2px 6px;
-  }
-  .scroll {
-    overflow-x: auto;
-  }
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 13px;
-  }
-  th,
-  td {
-    text-align: left;
-    padding: 8px 10px 8px 0;
-    border-top: 1px solid var(--cizgi);
-    vertical-align: top;
-  }
-  th {
-    color: var(--murekkep-2);
-    font-weight: 600;
-  }
-  @media (max-width: 560px) {
-    .cmd {
-      flex-direction: column;
-    }
-  }
-</style>

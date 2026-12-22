@@ -16,6 +16,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/yusufhazerhan/lanthra/server/internal/alerts"
 	"github.com/yusufhazerhan/lanthra/server/internal/api"
 	"github.com/yusufhazerhan/lanthra/server/internal/auth"
 	"github.com/yusufhazerhan/lanthra/server/internal/config"
@@ -25,6 +26,7 @@ import (
 	"github.com/yusufhazerhan/lanthra/server/internal/sourcemaps"
 	"github.com/yusufhazerhan/lanthra/server/internal/store"
 	"github.com/yusufhazerhan/lanthra/server/internal/web"
+	"github.com/yusufhazerhan/lanthra/server/internal/workspaces"
 )
 
 // Version is the server version, set at build time on internal/api.Version.
@@ -45,7 +47,8 @@ type Options struct {
 	// Extension points (extend.go). nil keeps the open server's behaviour.
 	Identity Identity
 	// Members makes roles per project on top of the built-in accounts. It cannot be combined
-	// with a custom Identity, which decides access itself.
+	// with a custom Identity, which decides access itself. Either one replaces the built-in
+	// workspaces and, with them, the built-in alerts.
 	Members  Members
 	Projects ProjectResolver
 	Events   EventListener
@@ -56,6 +59,8 @@ type Options struct {
 	// Routes adds HTTP routes to the main port, behind Identity.Wrap and before the panel's
 	// catch-all. A pattern that clashes with a built-in route panics, as http.ServeMux does.
 	Routes func(mux *http.ServeMux)
+
+	alertBackoff []time.Duration // shorter waits between tries, in tests
 }
 
 // Server is an assembled Lanthra server. Handler serves it; Start runs its background work;
@@ -71,6 +76,10 @@ type Server struct {
 	maps  *sourcemaps.Store
 	quota *ingest.Quota // the built-in quota, for its counter
 	id    Identity
+	// Built-in workspaces and alerts; nil in local mode and when Options brings its own access.
+	access *workspaces.Access
+	alerts *alerts.Alerter
+	events *events // nil without a listener
 
 	handler   http.Handler
 	setupCode string
@@ -107,10 +116,23 @@ func New(ctx context.Context, o Options) (*Server, error) {
 	s.stopQueue = stopQueue
 	s.queue = store.NewQueue(st, cfg.QueueBatches, log)
 	s.queue.Start(queueCtx)
+	var listeners listeners
 	if o.Events != nil {
-		ev := newEvents(o.Events, log, st)
-		st.OnIssueChange(ev.offer)
-		go ev.run(queueCtx)
+		listeners = append(listeners, o.Events)
+	}
+	if cfg.Server() && o.Identity == nil && o.Members == nil {
+		s.access = &workspaces.Access{Store: st, Default: cfg.Project, Log: log}
+		s.alerts = alerts.New(alerts.Options{
+			Store: st, BaseURL: cfg.PublicURL, Lang: cfg.Lang, Log: log, AllowPrivate: cfg.AlertAllowPrivate,
+			Mail:    alerts.SMTP{Host: cfg.SMTPHost, Port: cfg.SMTPPort, User: cfg.SMTPUser, Password: cfg.SMTPPassword, From: cfg.SMTPFrom},
+			Backoff: o.alertBackoff,
+		})
+		listeners = append(listeners, alertListener{s.alerts})
+	}
+	if len(listeners) > 0 {
+		s.events = newEvents(listeners, log, st)
+		st.OnIssueChange(s.events.offer)
+		go s.events.run(queueCtx)
 	}
 
 	if err := s.wire(ctx); err != nil {
@@ -150,8 +172,13 @@ func (s *Server) wire(ctx context.Context) error {
 		log.Warn("ham OTLP gövdeleri kaydediliyor (yalnız geliştirme; kişisel veri içerebilir)", "klasor", cfg.DebugDumpDir)
 	}
 	s.auth = &auth.Service{Store: s.st, Enabled: cfg.Server(), Log: log, TrustedProxies: cfg.TrustedProxies, DefaultEnv: cfg.Env, AllowedHosts: cfg.AllowedHosts}
-	if m := s.opts.Members; m != nil {
-		s.auth.ProjectRole = m.Role
+	members := s.opts.Members
+	if s.access != nil {
+		members = s.access
+		s.auth.PerProject = s.access.Active
+	}
+	if members != nil {
+		s.auth.ProjectRole = members.Role
 	}
 	s.auth.Links = s.opts.Links
 	s.setupCode, err = s.auth.Start(ctx)
@@ -184,7 +211,10 @@ func (s *Server) wire(ctx context.Context) error {
 	if l := s.opts.Limits; l != nil {
 		a.Sampling = func(project string) bool { r := l.SampleRate(project); return r > 0 && r < 1 }
 	}
-	if m := s.opts.Members; m != nil {
+	if s.alerts != nil {
+		a.AlertOutcomes = s.st.AlertOutcomes
+	}
+	if m := members; m != nil {
 		a.CanAct = builtin.canAct
 		a.MoreProjects = func(r *http.Request) []string {
 			if u, _, ok := Caller(r); ok {
@@ -193,6 +223,10 @@ func (s *Server) wire(ctx context.Context) error {
 			return nil
 		}
 		a.RoleIn = func(r *http.Request, project string) string {
+			// The panel takes a role on a project to mean that roles are per project.
+			if s.access != nil && !s.access.Active(r.Context()) {
+				return ""
+			}
 			if u, _, ok := Caller(r); ok {
 				return m.Role(r.Context(), u, project)
 			}
@@ -205,9 +239,13 @@ func (s *Server) wire(ctx context.Context) error {
 	if s.opts.Identity == nil {
 		s.auth.Register(mux) // a custom Identity brings its own account routes
 	}
+	if s.access != nil {
+		(&workspaces.API{Store: s.st, Audit: s.auth.Audit}).Register(mux)
+		s.alerts.Register(mux, s.auth.Audit)
+	}
 	a.Register(mux)
 	canAct := func(*http.Request, string) bool { return true }
-	if s.opts.Members != nil {
+	if members != nil {
 		canAct = builtin.canAct
 	}
 	mux.Handle("/mcp", activity.TrackMCP(mcpByProject(s.st, cfg, s.id.CanAccess, canAct)))
@@ -336,6 +374,12 @@ func (s *Server) Close() error {
 	s.closeOnce.Do(func() {
 		s.stopQueue()
 		s.queue.Wait() // drain pending writes before closing the store
+		if s.events != nil {
+			s.events.wait(5 * time.Second) // the event being handled may still write
+		}
+		if s.alerts != nil {
+			s.alerts.Close()
+		}
 		s.closeErr = s.st.Close()
 	})
 	return s.closeErr

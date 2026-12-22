@@ -195,6 +195,44 @@ export type AuditEntry = {
   ip?: string;
 };
 
+export type WorkspaceMember = { email: string; role: string };
+export type Workspace = {
+  id: number;
+  name: string;
+  projects: string[];
+  members: WorkspaceMember[]; // only its admins and server admins see them
+  role: string; // the signed-in person's role there, '' when not a member
+};
+export type AlertSettings = {
+  repeat_minutes: number;
+  quiet_start: number; // minutes after midnight, -1: no quiet hours
+  quiet_end: number;
+  tz: string;
+  lang: string;
+};
+export type AlertChannel = { id: number; kind: string; url: string; kinds: string[] };
+export type AlertLogEntry = {
+  project: string;
+  env: string;
+  issue: number;
+  kind: string;
+  target: string;
+  outcome: string;
+  detail?: string;
+  at: string;
+};
+export type Alerts = {
+  settings: AlertSettings;
+  mine: string[];
+  kinds: string[];
+  member: boolean;
+  admin: boolean;
+  email_enabled: boolean;
+  links_enabled: boolean;
+  channels?: AlertChannel[];
+  recent?: AlertLogEntry[];
+};
+
 /**
  * The project and environment the panel shows; empty = the server's default. Remembered per
  * browser and added to every API call.
@@ -360,6 +398,29 @@ export const api = {
     ).then((r) => r.releases),
   erase: (by: 'session' | 'user', value: string) =>
     post<{ traces: number; spans: number; exceptions: number }>('/api/data/erase', { [by]: value }),
+  workspaces: () => get<{ workspaces: Workspace[] }>('/api/workspaces').then((r) => r.workspaces),
+  createWorkspace: (name: string) => post('/api/workspaces', { name }),
+  deleteWorkspace: (id: number) => del(`/api/workspaces/${id}`),
+  addWorkspaceProject: (id: number, project: string) =>
+    post(`/api/workspaces/${id}/projects`, { project }),
+  removeWorkspaceProject: (id: number, project: string) =>
+    del(`/api/workspaces/${id}/projects/${encodeURIComponent(project)}`),
+  setWorkspaceMember: (id: number, email: string, role: string) =>
+    post(`/api/workspaces/${id}/members`, { email, role }),
+  removeWorkspaceMember: (id: number, email: string) =>
+    del(`/api/workspaces/${id}/members/${encodeURIComponent(email)}`),
+  // Alert settings belong to a workspace; 0 is the projects that are in none.
+  alerts: (ws: number) => get<Alerts>(`/api/alerts/${ws}`),
+  setMyAlerts: (ws: number, kinds: string[]) => send('PUT', `/api/alerts/${ws}/me`, { kinds }),
+  setAlertSettings: (ws: number, s: AlertSettings) => send('PUT', `/api/alerts/${ws}/settings`, s),
+  addAlertChannel: (ws: number, kind: string, url: string, kinds: string[]) =>
+    post<{ channel: AlertChannel; secret?: string }>(`/api/alerts/${ws}/channels`, {
+      kind,
+      url,
+      kinds,
+    }),
+  deleteAlertChannel: (ws: number, id: number) => del(`/api/alerts/${ws}/channels/${id}`),
+  testAlertChannel: (ws: number, id: number) => post(`/api/alerts/${ws}/channels/${id}/test`, {}),
   audit: () => get<{ entries: AuditEntry[] }>('/api/audit?limit=100').then((r) => r.entries),
 };
 

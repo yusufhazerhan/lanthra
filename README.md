@@ -122,7 +122,8 @@ supports far fewer stacks.
 
 Run the same server in **server mode**, on a machine of your own, to watch a live app. This turns on
 accounts, per-project keys, an audit log, sampling that never drops errors, and source map uploads so
-minified errors still point to your code.
+minified errors still point to your code. It can alert you by e-mail, Slack, Discord or a web hook when
+something breaks, and workspaces decide who sees which project.
 
 [deploy/](deploy/README.md) has ready setups with automatic HTTPS: Docker with Caddy, or Dokploy. It
 also shows how to connect an app on Vercel, Railway or any other host. All settings are in

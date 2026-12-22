@@ -18,7 +18,8 @@ import (
 	"github.com/yusufhazerhan/lanthra/server/internal/store"
 )
 
-// Roles, weakest first (docs/12 §16). Per-project membership comes later; roles are server-wide.
+// Roles, weakest first (docs/12 §16). They are server-wide unless ProjectRole makes them per
+// project.
 const (
 	RoleViewer    = "viewer"
 	RoleDeveloper = "developer"
@@ -96,8 +97,11 @@ type Service struct {
 	// ProjectRole, when set, makes roles per project (a program that embeds the server: for example team membership,
 	// docs/04 §15): it returns u's role in project, or "" when u may not see it. The server-wide
 	// role then only guards server-wide things (people, audit log, metrics); nil keeps roles
-	// server-wide, as in the open server.
+	// server-wide.
 	ProjectRole func(ctx context.Context, u store.User, project string) string
+	// PerProject, when set, says whether ProjectRole applies now: the built-in workspaces turn it
+	// on with the first workspace. nil means always.
+	PerProject func(ctx context.Context) bool
 	// Links are extra pages the panel shows in its navigation for signed-in people.
 	Links []Link
 
@@ -281,10 +285,17 @@ func (s *Service) sameOrigin(r *http.Request) bool {
 	return ok && strings.EqualFold(rest, s.requestHost(r))
 }
 
-// projectAdmin reports paths that need admin power over one project (ingest keys, erasing data).
-// Under per-project roles the sign-in check lets them through and the project check decides.
-func projectAdmin(p string) bool {
-	return strings.HasPrefix(p, "/api/keys") || strings.HasPrefix(p, "/api/data/")
+// perProject reports whether roles are per project right now.
+func (s *Service) perProject(ctx context.Context) bool {
+	return s.ProjectRole != nil && (s.PerProject == nil || s.PerProject(ctx))
+}
+
+// projectScoped reports paths that act on one project (its issues, MCP tools, ingest keys,
+// erasing data). Under per-project roles the sign-in check lets them through and the project
+// check decides, so someone who only views the server can still work on their own project.
+func projectScoped(p string) bool {
+	return strings.HasPrefix(p, "/api/keys") || strings.HasPrefix(p, "/api/data/") ||
+		strings.HasPrefix(p, "/api/issues/") || p == "/mcp" || strings.HasPrefix(p, "/mcp/")
 }
 
 // Need is the access level a request needs, including MCP write tools. ok=false: no login needed.
@@ -312,6 +323,8 @@ func requiredLevel(r *http.Request) (level int, ok bool) {
 		return LevelAdmin, true
 	case strings.HasPrefix(p, "/api/tokens"):
 		return LevelRead, true // everyone manages their own tokens
+	case p == "/api/workspaces", strings.HasPrefix(p, "/api/workspaces/"), strings.HasPrefix(p, "/api/alerts/"):
+		return LevelRead, true // their handlers check the role in the workspace
 	case p == "/metrics":
 		return LevelRead, true // Prometheus: scrape with a read-only token
 	case strings.HasPrefix(p, "/api/"), p == "/readyz":
@@ -453,15 +466,13 @@ func (s *Service) Wrap(next http.Handler) http.Handler {
 		if (r.URL.Path == "/mcp" || strings.HasPrefix(r.URL.Path, "/mcp/")) && mcpCallsWriteTool(r) {
 			need = LevelWrite
 		}
-		if s.ProjectRole != nil {
-			switch {
-			case projectAdmin(r.URL.Path):
-				need = LevelRead // ProjectLevel decides, per project
-			}
+		perProject := s.perProject(r.Context())
+		if perProject && projectScoped(r.URL.Path) {
+			need = LevelRead // ProjectLevel decides, per project
 		}
 		// Server-wide counters span every project: under per-project roles only the server's
 		// admins read them, with a session or a (read) token, so Prometheus can still scrape.
-		if s.ProjectRole != nil && r.URL.Path == "/metrics" && p.User.Role != RoleAdmin {
+		if perProject && r.URL.Path == "/metrics" && p.User.Role != RoleAdmin {
 			need = LevelAdmin + 1
 		}
 		if p.Level() < need {
@@ -482,7 +493,7 @@ func (s *Service) ProjectLevel(r *http.Request, project string) int {
 	if !ok {
 		return 0
 	}
-	if s.ProjectRole == nil {
+	if !s.perProject(r.Context()) {
 		return p.Level()
 	}
 	return p.levelAs(s.ProjectRole(r.Context(), p.User, project))

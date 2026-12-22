@@ -1,0 +1,165 @@
+/* Forms and lists shared by the settings page and its parts. Rooted at .settings. */
+.settings {
+  padding: 20px;
+  display: grid;
+  gap: 12px;
+}
+.settings p {
+  margin: 0;
+}
+.settings .err {
+  color: var(--hata);
+}
+.settings .ok {
+  color: var(--dogrulandi);
+  align-self: center;
+}
+.settings.secret {
+  border-color: var(--baglanti);
+}
+.settings .cmd {
+  display: flex;
+  gap: 10px;
+}
+.settings .cmd pre {
+  flex: 1;
+  min-width: 0;
+  word-break: break-all;
+}
+.settings .row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+}
+.settings label {
+  display: grid;
+  gap: 6px;
+  font-weight: 500;
+  min-width: 180px;
+  flex: 1;
+}
+.settings label.narrow {
+  flex: 0 1 140px;
+  min-width: 120px;
+}
+.settings input,
+.settings select {
+  width: 100%; /* never wider than its label */
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--cizgi-koyu);
+  border-radius: 8px;
+  background: var(--yuzey);
+  color: var(--murekkep);
+  font: 400 14px / 1 var(--sans);
+}
+.settings .list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+.settings .list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--cizgi);
+}
+.settings .list li.off {
+  opacity: 0.55;
+}
+.settings .list select {
+  width: auto;
+}
+.settings .list .muted {
+  overflow-wrap: anywhere;
+  flex: 1;
+  min-width: 200px;
+}
+.settings .btns {
+  display: inline-flex;
+  gap: 8px;
+}
+.settings .btn.small {
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+.settings .tag {
+  font-size: 12px;
+  color: var(--murekkep-2);
+  border: 1px solid var(--cizgi-koyu);
+  border-radius: 4px;
+  padding: 2px 6px;
+}
+.settings .scroll {
+  overflow-x: auto;
+}
+.settings table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.settings th,
+.settings td {
+  text-align: left;
+  padding: 8px 10px 8px 0;
+  border-top: 1px solid var(--cizgi);
+  vertical-align: top;
+}
+.settings th {
+  color: var(--murekkep-2);
+  font-weight: 600;
+}
+
+.settings-err {
+  margin: 0;
+  color: var(--hata);
+}
+.settings h3 {
+  margin: 8px 0 0;
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 600;
+}
+.settings fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.settings legend {
+  padding: 0;
+  font-weight: 500;
+}
+/* A checkbox with its words; the whole line is the target. */
+.settings label.check {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  min-width: 0;
+  font-weight: 400;
+  cursor: pointer;
+}
+.settings label.check input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  accent-color: var(--baglanti);
+}
+
+@media (max-width: 560px) {
+  .settings .cmd {
+    flex-direction: column;
+  }
+}

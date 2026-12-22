@@ -22,6 +22,7 @@ Only the latest minor release receives security fixes during the 0.x series.
   - Cookies are `HttpOnly`, `Secure` and `SameSite=Lax`, with an origin check on changes.
   - Logins are rate-limited and accounts lock after repeated failures.
   - An audit log records security-relevant actions.
+  - Workspaces limit people to their own projects. Server admins see every project.
 - **Ingest keys** are per project: a public browser key that can only send browser events, and a
   secret server key. A key decides the project its data is stored in.
 - **Personal data and secrets** are scrubbed before storage (see `server/internal/scrub`): e-mail,
@@ -29,4 +30,7 @@ Only the latest minor release receives security fixes during the 0.x series.
   truncated, and user ids are stored as salted hashes. A leak test guards this.
 - **Prompt injection:** text from the monitored app is treated as data. It is fenced in agent
   prompts and is never placed in agent hook context.
-- **No outbound connections:** the server and packages connect only to addresses you configure.
+- **No outbound connections:** the server and packages connect only to addresses you configure. In
+  server mode these include your mail server and the web hooks an admin adds for alerts. Web hooks
+  cannot reach private or loopback addresses unless you allow it, and alerts never quote the app's
+  own text. Web hook addresses and signing keys are stored unhashed, because sending needs them.

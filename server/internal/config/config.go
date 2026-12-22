@@ -4,7 +4,9 @@ package config
 
 import (
 	"fmt"
+	"net/mail"
 	"net/netip"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -43,6 +45,15 @@ type Config struct {
 
 	ProjectSpansPerSec int // LANTHRA_PROJECT_SPANS_PER_SEC: ingest quota per project (0: none; server default 2000)
 	MaxDiskMB          int // LANTHRA_MAX_DISK_MB: delete the oldest raw data above this size (0: no limit)
+
+	// Alerts (server mode). E-mail needs a mail server; web hooks are entered in the panel.
+	PublicURL         string // LANTHRA_PUBLIC_URL: the panel's address, for the links in alerts
+	SMTPHost          string // LANTHRA_SMTP_HOST; empty: no e-mail alerts
+	SMTPPort          int    // LANTHRA_SMTP_PORT, default 587 (STARTTLS); 465 is TLS from the start
+	SMTPUser          string // LANTHRA_SMTP_USER
+	SMTPPassword      string // LANTHRA_SMTP_PASSWORD
+	SMTPFrom          string // LANTHRA_SMTP_FROM: "alerts@example.com" or "Lanthra <alerts@example.com>"
+	AlertAllowPrivate bool   // LANTHRA_ALERT_ALLOW_PRIVATE=1: web hooks may go to private addresses
 }
 
 // Server reports whether server mode is on.
@@ -151,6 +162,9 @@ func Load() (Config, error) {
 	if c.MaxDiskMB, err = intEnv("LANTHRA_MAX_DISK_MB", 0); err != nil {
 		return c, err
 	}
+	if err := c.loadAlerts(); err != nil {
+		return c, err
+	}
 	if (c.TLSCert == "") != (c.TLSKey == "") {
 		return c, fmt.Errorf("LANTHRA_TLS_CERT ve LANTHRA_TLS_KEY birlikte verilmeli")
 	}
@@ -162,6 +176,31 @@ func Load() (Config, error) {
 		c.DataDir = filepath.Join(home, ".lanthra", "data")
 	}
 	return c, nil
+}
+
+// loadAlerts reads and checks the alert settings, so a mistake shows at start and not when the
+// first alert is due.
+func (c *Config) loadAlerts() error {
+	c.PublicURL = strings.TrimRight(env("LANTHRA_PUBLIC_URL", ""), "/")
+	if c.PublicURL != "" {
+		u, err := url.Parse(c.PublicURL)
+		if err != nil || u.Host == "" || (u.Scheme != "https" && u.Scheme != "http") {
+			return fmt.Errorf("LANTHRA_PUBLIC_URL panelin tam adresi olmalı (ör. https://lanthra.example.com), %q geldi", c.PublicURL)
+		}
+	}
+	c.SMTPHost, c.SMTPUser, c.SMTPFrom = env("LANTHRA_SMTP_HOST", ""), env("LANTHRA_SMTP_USER", ""), env("LANTHRA_SMTP_FROM", "")
+	c.SMTPPassword = os.Getenv("LANTHRA_SMTP_PASSWORD")
+	var err error
+	if c.SMTPPort, err = intEnv("LANTHRA_SMTP_PORT", 587); err != nil {
+		return err
+	}
+	if c.SMTPHost != "" {
+		if _, err := mail.ParseAddress(c.SMTPFrom); err != nil {
+			return fmt.Errorf("LANTHRA_SMTP_HOST verildi; LANTHRA_SMTP_FROM da geçerli bir e-posta adresi olmalı, %q geldi", c.SMTPFrom)
+		}
+	}
+	c.AlertAllowPrivate = env("LANTHRA_ALERT_ALLOW_PRIVATE", "") == "1"
+	return nil
 }
 
 func env(k, def string) string {

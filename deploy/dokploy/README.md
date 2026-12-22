@@ -29,6 +29,8 @@ Checked against the Dokploy documentation on 2026-12-01 (Docker Compose, Domains
    | --- | --- | --- |
    | `LANTHRA_PROJECT` | `app` | Default project name for the first keys |
    | `LANTHRA_APP_ORIGINS` | `https://www.example.com,https://app.example.com` | Origins allowed to send browser data |
+   | `LANTHRA_PUBLIC_URL` | `https://lanthra.example.com` | Optional: the panel's address, for the links in alerts |
+   | `LANTHRA_SMTP_HOST`, `_PORT`, `_USER`, `_PASSWORD`, `_FROM` | your mail server | Optional: e-mail alerts |
    | `LANTHRA_TRUSTED_PROXIES` | the subnet from step 1, e.g. `10.0.1.0/24` | Where Traefik's requests come from. Default `10.0.0.0/8,172.16.0.0/12` is wide; narrow it |
    | `LANTHRA_RETENTION_HOURS` | `336` | How long raw data is kept (default here: 14 days) |
    | `LANTHRA_MAX_DISK_MB` | `20000` | Oldest raw data is deleted above this size |
@@ -36,8 +38,8 @@ Checked against the Dokploy documentation on 2026-12-01 (Docker Compose, Domains
    | `LANTHRA_LANG` | `en` or `tr` | Language of prompts for agents |
    | `LANTHRA_VERSION` | `0.1.2` | The released Lanthra version to install (build argument) |
 
-   No passwords or keys go here: accounts, keys and tokens are created in the panel and stored
-   hashed.
+   The only secret here is the mail server password, if you use e-mail alerts. Accounts, keys and
+   tokens are created in the panel and stored hashed.
 4. **Domains** tab → Add Domain: host `lanthra.example.com`, service `lanthra`, container port
    `4400`, HTTPS on, certificate Let's Encrypt. Dokploy adds the Traefik labels and joins the
    service to `dokploy-network`; use **Preview Compose** to see the result.

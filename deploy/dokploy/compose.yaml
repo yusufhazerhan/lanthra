@@ -26,6 +26,13 @@ services:
       LANTHRA_MAX_DISK_MB: ${LANTHRA_MAX_DISK_MB:-20000}
       LANTHRA_PROJECT_SPANS_PER_SEC: ${LANTHRA_PROJECT_SPANS_PER_SEC:-2000}
       LANTHRA_LANG: ${LANTHRA_LANG:-en}
+      LANTHRA_PUBLIC_URL: ${LANTHRA_PUBLIC_URL:-} # https://<your domain>, for the links in alerts
+      # E-mail alerts through your own mail server (optional); Slack and web hooks are set in the panel.
+      LANTHRA_SMTP_HOST: ${LANTHRA_SMTP_HOST:-}
+      LANTHRA_SMTP_PORT: ${LANTHRA_SMTP_PORT:-587}
+      LANTHRA_SMTP_USER: ${LANTHRA_SMTP_USER:-}
+      LANTHRA_SMTP_PASSWORD: ${LANTHRA_SMTP_PASSWORD:-}
+      LANTHRA_SMTP_FROM: ${LANTHRA_SMTP_FROM:-}
     # A named volume: Dokploy's volume backups work only with named volumes, not ../files mounts.
     volumes:
       - lanthra-data:/data

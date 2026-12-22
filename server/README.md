@@ -42,6 +42,11 @@ the repository root first.
 | `LANTHRA_SLOW_MS` | `3000` | Traces slower than this are always kept |
 | `LANTHRA_PROJECT_SPANS_PER_SEC` | `2000` in server mode, `0` (no limit) locally | Ingest quota per project; above it the answer is 429 with `Retry-After` |
 | `LANTHRA_MAX_DISK_MB` | `0` (no limit) | Above this size the oldest raw data is deleted; a warning comes at 80% |
+| `LANTHRA_PUBLIC_URL` | empty | The panel's address, such as `https://lanthra.example.com`, for the links in alerts |
+| `LANTHRA_SMTP_HOST`, `LANTHRA_SMTP_FROM` | empty | Your mail server and the sender (`Lanthra <alerts@example.com>`); together they turn e-mail alerts on (server mode) |
+| `LANTHRA_SMTP_PORT` | `587` | `587` uses STARTTLS when the server offers it, `465` is TLS from the start |
+| `LANTHRA_SMTP_USER`, `LANTHRA_SMTP_PASSWORD` | empty | Sign-in for the mail server; never sent without TLS, except to localhost |
+| `LANTHRA_ALERT_ALLOW_PRIVATE` | empty | `1` lets web hooks reach this machine and private networks, for a chat server next to Lanthra |
 | `LANTHRA_TLS_CERT`, `LANTHRA_TLS_KEY` | empty | Given together, the server terminates TLS itself. A reverse proxy is the recommended way |
 
 ## Server mode (for a live app)
@@ -69,9 +74,31 @@ adds:
   The key decides the project: the data's own `lanthra.project` is ignored. Revoking a key takes
   effect after 24 hours by default, or at once if you choose so.
 - **Roles:** `viewer` (sees), `developer` (acts on issues), `admin` (keys, people, audit log). Roles
-  apply to the whole server for now.
+  apply to the whole server until it has workspaces.
+- **Workspaces** group projects and the people who may see them. A project is in one workspace at most.
+  Once the server has a workspace:
+  - A person sees only the projects of the workspaces they are in, with their role there. Any other
+    project looks as if it does not exist, in the panel, the API, MCP and hooks.
+  - A workspace's admin manages its ingest keys, data deletion and alerts.
+  - Server admins see and may do everything, and only they see projects in no workspace, create
+    accounts, open workspaces and read `/metrics` and the audit log.
+  - Deleting a workspace keeps its projects and their data. After the last one is deleted, everyone who
+    signs in sees every project again.
+- **Alerts** go out when an issue is new, comes back after it was verified, or happens again after a
+  fix; slowness and verification are optional. Each workspace has its own rules; projects in no
+  workspace share one set.
+  - E-mail goes to people with an active account in the workspace. Each chooses what they want.
+  - Web hooks: Slack, Discord, or your own service. Your own gets JSON with the headers
+    `X-Lanthra-Event`, `X-Lanthra-Timestamp` and `X-Lanthra-Signature`: `sha256=` and the hex
+    HMAC-SHA256 of `<timestamp>.<body>` with the `whsec_…` key shown when you add the hook.
+  - The same alert goes to the same place at most once an hour by default. In quiet hours nothing is
+    sent, not even later. A failed delivery is tried three times.
+  - An alert holds Lanthra's plain title, counts and links, never the app's own error text.
+  - Web hook addresses and their signing keys are stored as they are, because sending needs them. The
+    panel shows only a masked address. Treat backups as secret.
+  - Redirects are not followed, and private addresses are refused.
 - **The audit log** records sign-ins (failed ones too), the first admin, creating and revoking tokens
-  and keys, adding people, password changes, and sending an issue or changing its state. It is in the
+  and keys, adding people, password changes, changes to workspaces and alert rules, and sending an issue or changing its state. It is in the
   panel under Settings → Audit log.
 - **Personal data:** every text field is cleaned before it is stored: e-mail, Turkish national id
   (checksum), card (Luhn), IBAN (mod 97), phone, JWT, `Bearer`, known key prefixes, passwords in
@@ -111,6 +138,9 @@ adds:
 | `GET/POST /api/tokens`, `DELETE /api/tokens/{id}` | Personal tokens |
 | `GET/POST /api/keys`, `POST /api/keys/{id}/revoke` | Ingest keys (admin) |
 | `GET/POST /api/users`, `GET /api/audit` | People and the audit log (admin) |
+| `GET/POST /api/workspaces`, `DELETE /api/workspaces/{id}` | Workspaces: your own, or all of them for a server admin, who also opens and deletes them (signed-in session only) |
+| `POST /api/workspaces/{id}/projects`, `DELETE …/projects/{project}`, `POST …/members`, `DELETE …/members/{email}` | What is in a workspace and who (server admin) |
+| `GET /api/alerts/{workspace}`, `PUT …/me`, `PUT …/settings`, `POST …/channels`, `DELETE …/channels/{id}`, `POST …/channels/{id}/test` | Alert rules, your own e-mail alerts and web hooks; workspace `0` is the projects in none (signed-in session only) |
 | `GET /api/setup` | Setup screen: which services send data, when the agent tools and hooks were last used |
 | `POST /api/hooks/{agent}/{event}` | Agent hook (`user-prompt-submit`, `session-start`): short context for the session |
 | `GET /api/version` | Version, schema version, and the project and environment the panel shows (used by `lanthra doctor`) |
@@ -134,6 +164,8 @@ adds:
 | `internal/scrub` | Masks headers, query values, SQL literals, e-mails, tokens and other personal data |
 | `internal/store` | Storage interface, SQLite implementation, migrations, write queue, retention |
 | `internal/auth` | Accounts, sessions, tokens, ingest keys, audit log |
+| `internal/workspaces` | Who sees which project once the server has workspaces, and their API |
+| `internal/alerts` | Alert rules, e-mail and web hooks, and their API |
 | `internal/api` | REST API, health and raw reads |
 | `internal/flows`, `flows/engine` | Flow extraction, the incremental engine and tail sampling |
 | `internal/issues`, `internal/symbolicate`, `internal/sourcemaps` | Root cause, fingerprint and noise rules; stack parsing and source maps |

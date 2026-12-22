@@ -6,7 +6,7 @@ export const auth = $state<
 >({
   mode: 'local',
   loaded: false,
-  perProject: false, // roles come per project (set by a program that embeds the server), not server-wide
+  perProject: false, // roles come per project (the server has workspaces), not server-wide
   projectRole: '', // the signed-in person's role in the project on screen, when perProject
 });
 

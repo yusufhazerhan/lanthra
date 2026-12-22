@@ -2,6 +2,7 @@
 package api
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -58,6 +59,8 @@ type API struct {
 	// RoleIn names the caller's role in a project when roles are per project ("" otherwise), so
 	// the panel shows only what the caller may do there.
 	RoleIn func(r *http.Request, project string) string
+	// AlertOutcomes counts alert decisions since a time, by outcome, for /metrics; nil: no alerts.
+	AlertOutcomes func(ctx context.Context, since time.Time) (map[string]int, error)
 
 	hooks *hookSessions // per agent session: what it has already been told
 }
@@ -610,6 +613,14 @@ func (a *API) metrics(w http.ResponseWriter, r *http.Request) {
 	m("lanthra_store_spans", "Spans stored.", "gauge", st.Spans)
 	m("lanthra_store_size_bytes", "Database size on disk.", "gauge", st.SizeBytes)
 	m("lanthra_sampling_dropped_traces_24h", "Traces dropped by tail sampling in the last 24 hours.", "gauge", dropped)
+	if a.AlertOutcomes != nil {
+		if out, err := a.AlertOutcomes(r.Context(), time.Now().Add(-24*time.Hour)); err == nil {
+			fmt.Fprint(w, "# HELP lanthra_alerts_24h Alerts in the last 24 hours, by outcome.\n# TYPE lanthra_alerts_24h gauge\n")
+			for _, o := range []string{"sent", "failed", "quiet", "repeat", "sending"} {
+				fmt.Fprintf(w, "lanthra_alerts_24h{outcome=%q} %d\n", o, out[o])
+			}
+		}
+	}
 	m("lanthra_uptime_seconds", "Seconds since the server started.", "gauge", int(time.Since(a.Started).Seconds()))
 }
 

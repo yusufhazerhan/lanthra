@@ -269,7 +269,9 @@ func (s *Service) tokenCreate(w http.ResponseWriter, r *http.Request) {
 		bad(w, `kapsam "read" ya da "write" olmalı`)
 		return
 	}
-	if in.Scope == "write" && roleLevel(p.User.Role) < LevelWrite {
+	// Under per-project roles a server-wide viewer may still act in a project of their own; the
+	// token never does more than its owner in each project.
+	if in.Scope == "write" && roleLevel(p.User.Role) < LevelWrite && !s.perProject(r.Context()) {
 		writeJSON(w, http.StatusForbidden, map[string]string{"hata": "rolün yazma kapsamına izin vermiyor"})
 		return
 	}
