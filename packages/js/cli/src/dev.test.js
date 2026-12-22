@@ -1,6 +1,6 @@
 // lanthra dev: starting the server binary, also when npm installed it without run permission.
 import assert from 'node:assert/strict';
-import { accessSync, chmodSync, constants, mkdtempSync, writeFileSync } from 'node:fs';
+import { accessSync, chmodSync, constants, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -20,8 +20,9 @@ test('a server binary without run permission is made runnable', {
 
 test('a server that cannot start gives a message, not a crash', async (t) => {
   const dir = temp();
-  const bin = join(dir, 'lanthra-server.exe');
-  writeFileSync(bin, Buffer.from([0x7f, 0, 1, 2, 3]));
+  // A folder: no system can start it. (Linux hands a broken file to the shell instead.)
+  const bin = join(dir, 'lanthra-server');
+  mkdirSync(bin);
   const before = process.env.LANTHRA_BIN;
   process.env.LANTHRA_BIN = bin;
   const errors = [];
