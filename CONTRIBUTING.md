@@ -60,3 +60,16 @@ Lanthra follows semantic versioning. During 0.x:
   a newer version.
 - MCP tool names and their required arguments do not change within a minor version; new optional
   arguments may appear.
+
+### Preparing a release (maintainers)
+
+```
+node scripts/release/version.mjs <version>
+npm install --package-lock-only --ignore-scripts
+npm run build:js && npm run build:ui
+node scripts/release/build.mjs            # release/packages/*.tgz and the lock file's checksums
+node scripts/release/smoke.mjs            # installs and starts them here; CI does so on every system
+```
+
+Publish those exact `.tgz` files, server packages first and `lanthra` last, before pushing the version
+commit: the lock file and the Docker recipes refer to the published packages.

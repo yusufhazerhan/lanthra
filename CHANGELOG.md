@@ -1,6 +1,20 @@
 # Changelog
 
-## Unreleased
+## 0.1.1
+
+Please update: 0.1.0 has known vulnerabilities in its server, and its server file was packaged
+without run permission for Linux and macOS.
+
+**Fixed**
+- `npx lanthra dev` on Linux and macOS: the server package now marks its binary as runnable, and the
+  CLI repairs a binary that is not. A server that cannot start gives a message instead of a crash.
+- `server/compose.yaml` pointed at a folder without a Dockerfile; it now builds the image from the
+  repository root.
+
+**Security**
+- Built with Go 1.26.12 and `golang.org/x/net` 0.64.0, which fix published vulnerabilities
+  (GO-2026-7037, 7038, 7039, 7049, 7051, 7052), most of them ways to make a server use too much CPU or
+  memory.
 
 **Panel and deployment**
 - The panel's source is in this repository (`ui/`); `npm run build:ui` builds it into the server.
@@ -11,8 +25,8 @@
   the recipes build one from the released server.
 
 **Documents**
-- The README compares Lanthra with Sentry's local tools and lists what each example app needs. Its demo and screenshots show the
-  English example shop, up to the verified fix.
+- The README compares Lanthra with Sentry's local tools and lists what each example app needs.
+  Its demo and screenshots show the English example shop, up to the verified fix.
 - `server/README.md` is in English and describes server mode, for watching a live app on a machine
   of your own.
 
@@ -22,14 +36,6 @@
   are the same. If you ran the Next.js example before, run `npm run db:reset` and copy
   `.env.example` again.
 - The Next.js example's README matches the current app, and every switch says what it breaks.
-
-**Security**
-- Built with Go 1.26.12 and `golang.org/x/net` 0.64.0, which fix five published vulnerabilities
-  (GO-2026-7037, 7039, 7049, 7051, 7052), most of them ways to make a server use too much CPU or memory.
-
-**Fixed**
-- `server/compose.yaml` pointed at a folder without a Dockerfile; it now builds the image from the
-  repository root.
 
 ## 0.1.0
 
