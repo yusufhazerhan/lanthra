@@ -5,8 +5,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { detect } from './detect.js';
-import { dotnetChecks, findWebProject, PROGRAM_USINGS, programSnippet } from './dotnet.js';
+import { dotnetChecks, dotnetSteps, findWebProject } from './dotnet.js';
 import { formatPlan, plan } from './init.js';
+import { LANTHRA_VERSION } from './pins.js';
 
 const WEB =
   '<Project Sdk="Microsoft.NET.Sdk.Web">\n  <PropertyGroup>\n  </PropertyGroup>\n</Project>\n';
@@ -61,16 +62,12 @@ test('init plans agent files and prints the .NET steps without touching C#', () 
   ]);
   const text = formatPlan(p);
   assert.match(text, /ASP\.NET Core, src\/Shop\.Api\/Shop\.Api\.csproj/);
-  assert.match(
-    text,
-    /dotnet add src\/Shop\.Api\/Shop\.Api\.csproj package OpenTelemetry\.Exporter\.OpenTelemetryProtocol/,
+  assert.ok(
+    text.includes(
+      `dotnet add src/Shop.Api/Shop.Api.csproj package Lanthra.AspNetCore --version ${LANTHRA_VERSION}`,
+    ),
   );
-  assert.match(text, /RecordException = true/);
-  // C# needs usings before any statement, so they come first and apart from the snippet.
-  const usings = text.indexOf('using OpenTelemetry.Trace;');
-  const after = text.indexOf('var builder = WebApplication.CreateBuilder(args);');
-  assert.ok(usings > 0 && usings < after, 'usings are shown before the builder line');
-  assert.match(text, /FirstChanceException/);
+  assert.ok(text.includes('builder.AddLanthra("shop");'));
 });
 
 test('finds the web project three folders down (backend/src/App.Api)', () => {
@@ -81,62 +78,79 @@ test('finds the web project three folders down (backend/src/App.Api)', () => {
   assert.equal(detect(dir).stack, 'dotnet');
 });
 
-test('the snippet points the repo root two folders up from src/Api', () => {
-  const s = programSnippet('shop', 'http://localhost:4400', '../..');
-  assert.match(
-    s,
-    /"lanthra\.repo_root"\] = Path\.GetFullPath\(Path\.Combine\(builder\.Environment\.ContentRootPath, "\.\.\/\.\."\)\)/,
-  );
-  // Deployed apps point at a server-mode Lanthra: address and key from the environment,
-  // the local server only as the default, and an off switch.
-  assert.match(s, /GetEnvironmentVariable\("LANTHRA_ENDPOINT"\)\s*\?\? "http:\/\/localhost:4400"/);
-  assert.match(s, /o\.Headers = "x-lanthra-key=" \+ lanthraKey/);
-  assert.match(s, /^if \(Environment\.GetEnvironmentVariable\("LANTHRA_DISABLED"\) != "1"\)\n\{/m);
-  assert.ok(s.trimEnd().endsWith('}'), 'the whole block sits inside the off switch');
-  // In a container the build paths (/src/...) are not repo paths; the app names the mapping.
-  assert.ok(
-    s.includes(
-      '["lanthra.path_map"] = Environment.GetEnvironmentVariable("LANTHRA_PATH_MAP") ?? ""',
-    ),
-    'the snippet sends LANTHRA_PATH_MAP',
-  );
-});
-
-test('doctor: missing packages fail, a full setup passes', () => {
-  const dir = solution();
-  const bare = dotnetChecks(detect(dir));
-  assert.equal(bare.find((c) => c.id === 'packages')?.status, 'fail');
-  assert.equal(bare.find((c) => c.id === 'register')?.status, 'fail');
-  assert.equal(bare.find((c) => c.id === 'pdb')?.status, 'warn');
-
-  const api = join(dir, 'src', 'Shop.Api');
+const API = 'src/Shop.Api';
+const reference = (id) => `<PackageReference Include="${id}" Version="1.0.0" />`;
+function write(dir, { packages = [], program }) {
   writeFileSync(
-    join(api, 'Shop.Api.csproj'),
+    join(dir, API, 'Shop.Api.csproj'),
     `<Project Sdk="Microsoft.NET.Sdk.Web">
   <PropertyGroup><DebugType>embedded</DebugType></PropertyGroup>
-  <ItemGroup>
-    <PackageReference Include="OpenTelemetry.Extensions.Hosting" Version="1.21.0" />
-    <PackageReference Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.21.0" />
-    <PackageReference Include="OpenTelemetry.Instrumentation.Http" Version="1.21.0" />
-    <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.21.0" />
-  </ItemGroup>
+  <ItemGroup>${packages.map(reference).join('')}</ItemGroup>
 </Project>`,
   );
-  const program = join(api, 'Program.cs');
-  const snippet = programSnippet('shop', 'http://localhost:4400', '../..');
-  writeFileSync(program, snippet.replaceAll('x-lanthra-key', 'x-other'));
-  const noKey = dotnetChecks(detect(dir)).find((c) => c.id === 'register');
-  assert.equal(noKey?.status, 'warn', 'a setup without the ingest key warns');
+  writeFileSync(join(dir, API, 'Program.cs'), program);
+}
+const statuses = (dir) => dotnetChecks(detect(dir)).map((c) => c.status);
 
-  writeFileSync(program, snippet.replaceAll('"lanthra.exception"', '"other"'));
-  const noHook = dotnetChecks(detect(dir)).find((c) => c.id === 'register');
-  assert.equal(noHook?.status, 'warn', 'a setup without the FirstChanceException block warns');
+test('doctor: nothing set up fails, package and call pass', () => {
+  const dir = solution();
+  assert.deepEqual(statuses(dir), ['fail', 'fail', 'warn']);
 
-  writeFileSync(program, [...PROGRAM_USINGS, snippet].join('\n'));
-  const full = dotnetChecks(detect(dir));
-  assert.deepEqual(
-    full.map((c) => c.status),
-    ['ok', 'ok', 'ok'],
-    JSON.stringify(full),
-  );
+  const program = 'builder.AddLanthra("shop");';
+  write(dir, { program });
+  assert.deepEqual(statuses(dir), ['fail', 'ok', 'ok'], 'the call without the package');
+
+  write(dir, { packages: ['Lanthra.AspNetCore'], program: '' });
+  assert.deepEqual(statuses(dir), ['ok', 'fail', 'ok'], 'the package without the call');
+
+  write(dir, { packages: ['Lanthra.AspNetCore'], program });
+  assert.deepEqual(statuses(dir), ['ok', 'ok', 'ok']);
+  assert.deepEqual(dotnetSteps(detect(dir), 'shop'), []);
+});
+
+test('an app that sends OpenTelemetry elsewhere still gets the Lanthra steps', () => {
+  const dir = solution();
+  write(dir, { program: 'builder.Services.AddOpenTelemetry().UseOtlpExporter();' });
+  assert.equal(dotnetSteps(detect(dir), 'shop').length, 2);
+  assert.deepEqual(statuses(dir), ['fail', 'fail', 'ok']);
+});
+
+test('the OpenTelemetry block that older versions printed keeps passing', () => {
+  const dir = solution();
+  const packages = [
+    'OpenTelemetry.Extensions.Hosting',
+    'OpenTelemetry.Instrumentation.AspNetCore',
+    'OpenTelemetry.Instrumentation.Http',
+    'OpenTelemetry.Exporter.OpenTelemetryProtocol',
+  ];
+  const program = [
+    'a?.SetCustomProperty("lanthra.exception", e.Exception);',
+    'o.RecordException = true;',
+    '.AddOtlpExporter(o => o.Headers = "x-lanthra-key=" + lanthraKey);',
+  ].join('\n');
+  write(dir, { packages, program });
+  assert.deepEqual(statuses(dir), ['ok', 'ok', 'ok']);
+  assert.deepEqual(dotnetSteps(detect(dir), 'shop'), [], 'init adds nothing on top');
+
+  for (const part of ['"lanthra.exception"', 'x-lanthra-key', 'RecordException']) {
+    write(dir, { packages, program: program.replace(part, 'other') });
+    assert.deepEqual(statuses(dir), ['ok', 'warn', 'ok'], `without ${part}`);
+  }
+});
+
+test('a project on .NET 8 or 9 is told to move first, not given a package that cannot install', () => {
+  const dir = solution();
+  const csproj = join(dir, API, 'Shop.Api.csproj');
+  const target = (t) =>
+    writeFileSync(csproj, WEB.replace('<PropertyGroup>', `<PropertyGroup>${t}`));
+  target('<TargetFramework>net8.0</TargetFramework>');
+  const steps = dotnetSteps(detect(dir), 'shop');
+  assert.equal(steps.length, 1);
+  assert.match(steps[0].reason, /needs \.NET 10 or newer and this project uses \.NET 8/);
+  assert.equal(dotnetChecks(detect(dir))[0].id, 'framework');
+
+  for (const t of ['net10.0', 'net11.0', 'net8.0;net10.0']) {
+    target(`<TargetFrameworks>${t}</TargetFrameworks>`);
+    assert.equal(dotnetSteps(detect(dir), 'shop').length, 3, t);
+  }
 });

@@ -73,5 +73,13 @@ node scripts/release/smoke.mjs            # installs and starts them here; CI do
 
 Publish those exact `.tgz` files with `npm publish <file> --access public --provenance=false`
 (provenance works only from GitHub Actions). Server packages go first; publish `lanthra` last, once npm
-shows the others. Merge to `main` after that: the lock file and the Docker recipes refer to the
-published packages. Until then, keep the version commit on a `release-*` branch, where CI also runs.
+shows the others. The NuGet package also comes before `lanthra`, because `lanthra init` tells people
+to install that exact version:
+
+```
+dotnet pack packages/dotnet/Lanthra.AspNetCore -o release/nuget
+dotnet nuget push release/nuget/Lanthra.AspNetCore.<version>.nupkg --source https://api.nuget.org/v3/index.json --api-key <key>
+```
+
+Merge to `main` after that: the lock file and the Docker recipes refer to the published packages.
+Until then, keep the version commit on a `release-*` branch, where CI also runs.

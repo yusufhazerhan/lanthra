@@ -70,7 +70,7 @@ export function resolveProject(dir, info) {
 export function depsFor(stack) {
   if (stack === 'node') return NODE_DEPS;
   if (stack === 'expo') return MOBILE_DEPS;
-  if (stack === 'dotnet') return {}; // NuGet packages, added by hand (dotnet.js)
+  if (stack === 'dotnet') return {}; // a NuGet package, added by hand (dotnet.js)
   return NEXT_DEPS;
 }
 
@@ -118,7 +118,7 @@ export function plan(dir, opts = {}) {
     info.stack === 'expo' ||
     info.stack === 'dotnet';
   if (!ok) return { info, endpoint, project, ok, changes };
-  if (info.stack === 'dotnet') changes.push(...dotnetSteps(info, project, endpoint));
+  if (info.stack === 'dotnet') changes.push(...dotnetSteps(info, project));
 
   const deps = missingDeps(info.pkg, depsFor(info.stack));
   if (deps.length) {

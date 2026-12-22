@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- No net8.0: OpenTelemetry's own dependencies no longer support it. -->
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <DebugType>embedded</DebugType>
+    <!-- Same source, same package, on any machine. -->
+    <Deterministic>true</Deterministic>
+    <PathMap>$(MSBuildProjectDirectory)=/_/Lanthra.AspNetCore</PathMap>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <PackageId>Lanthra.AspNetCore</PackageId>
+    <!-- Set by scripts/release/version.mjs. -->
+    <Version>0.1.1</Version>
+    <Authors>The Lanthra Authors</Authors>
+    <Description>Lanthra for ASP.NET Core: see what broke in your app, fix it with your agent. One line records requests, outgoing calls and errors.</Description>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/yusufhazerhan/lanthra</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/yusufhazerhan/lanthra</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageTags>lanthra;aspnetcore;observability;opentelemetry;debugging;ai-agent;claude-code;mcp</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.21.0" />
+    <PackageReference Include="OpenTelemetry.Extensions.Hosting" Version="1.21.0" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.21.0" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.Http" Version="1.21.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="/" />
+    <InternalsVisibleTo Include="Lanthra.AspNetCore.Tests" />
+  </ItemGroup>
+
+</Project>

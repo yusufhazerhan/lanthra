@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+**ASP.NET Core**
+- New NuGet package, `Lanthra.AspNetCore`: `builder.AddLanthra("my-app")` replaces the block of about
+  50 lines that `lanthra init` asked you to paste. It needs .NET 10 or newer, reads
+  `lanthra.config.json` and the same environment variables as `@lanthra/node`, and works next to an
+  OpenTelemetry exporter your app already has. Left out: Entity Framework Core queries need one more
+  package, which has only preview versions, and apps on .NET 8 or 9 (out of support since November 2026) must
+  move to .NET 10 first; `init` and `doctor` say so.
+- `lanthra init` prints the package and the one line to add; `lanthra doctor` checks both. An app with
+  the older pasted block keeps working and keeps passing.
+- `lanthra init` no longer takes an app that sends OpenTelemetry to another service for one that is
+  already set up.
+
 ## 0.1.1
 
 Please update: 0.1.0 has known vulnerabilities in its server, and its server file was packaged

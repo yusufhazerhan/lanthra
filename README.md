@@ -145,6 +145,7 @@ recipes and the examples are in this repository under Apache-2.0.
 | Folder | What |
 | --- | --- |
 | `server/` | Go server: ingest, storage, flow and issue engines, API, MCP |
+| `packages/dotnet/` | `Lanthra.AspNetCore`, the NuGet package for ASP.NET Core |
 | `packages/js/` | `lanthra` CLI, `@lanthra/next`, `@lanthra/node`, `@lanthra/browser`, `@lanthra/react-native` |
 | `ui/` | The panel (SvelteKit), embedded in the server |
 | `deploy/` | Server mode with automatic HTTPS (Docker + Caddy, or Dokploy) |

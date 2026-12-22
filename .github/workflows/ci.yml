@@ -26,6 +26,25 @@ jobs:
       - run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
         working-directory: server
 
+  # Lanthra.AspNetCore on every .NET it supports, and the example app that uses it.
+  dotnet:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      - run: dotnet test packages/dotnet/Lanthra.AspNetCore.Tests
+      - run: dotnet build examples/kucuk-dukkan-dotnet
+      - run: dotnet pack packages/dotnet/Lanthra.AspNetCore -o release/nuget
+      - uses: actions/upload-artifact@v7
+        with:
+          name: nuget
+          path: release/nuget
+          retention-days: 5
+
   # The packages as they would be published, installed and started on every system people use.
   package:
     runs-on: ubuntu-latest

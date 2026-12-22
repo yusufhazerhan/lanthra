@@ -22,6 +22,7 @@
     "build:js": "npm run build --workspace @lanthra/browser && npm run build --workspace @lanthra/node && npm run build --workspace @lanthra/next && npm run build --workspace @lanthra/react-native",
     "prepare": "git config core.hooksPath scripts/git-hooks || true",
     "test:go": "cd server && go vet ./... && go test ./...",
+    "test:dotnet": "dotnet test packages/dotnet/Lanthra.AspNetCore.Tests",
     "verify": "npm run check && npm run build:js && npm test && npm run check:ui && npm run test:go && npm run licenses"
   },
   "devDependencies": {

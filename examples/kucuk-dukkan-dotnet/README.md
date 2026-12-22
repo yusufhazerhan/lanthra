@@ -9,13 +9,13 @@ dotnet run -f net10.0     # http://localhost:3200, Lanthra at http://localhost:4
 dotnet run -f net11.0     # the same on .NET 11
 ```
 
-There is no Lanthra package for .NET. `Program.cs` sets up plain OpenTelemetry and sends traces
-over OTLP; that block is what `npx lanthra init` prints for any ASP.NET Core project. Two
-settings matter for Lanthra:
+`Program.cs` adds Lanthra with one line, `builder.AddLanthra("kucuk-dukkan-dotnet")`, from the
+[Lanthra.AspNetCore](../../packages/dotnet/Lanthra.AspNetCore/README.md) package; the example uses its
+source in this repository. Two more things are worth copying:
 
-- `RecordException = true` on the ASP.NET Core instrumentation, so errors carry their stack trace.
-- `<DebugType>embedded</DebugType>` in the project file, so the trace has file and line numbers
-  in every build.
+- `AddEntityFrameworkCoreInstrumentation()` records the database queries.
+- `<DebugType>embedded</DebugType>` in the project file, so errors have file and line numbers in
+  every build.
 
 | Switch | What breaks |
 | --- | --- |

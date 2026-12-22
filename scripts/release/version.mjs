@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Sets one version everywhere a release needs it (CONTRIBUTING.md "Versioning"): the five npm
-// packages and their dependencies on each other, the CLI's pinned versions, the packages' own
+// packages and their dependencies on each other, the NuGet package, the CLI's pinned versions, the packages' own
 // version constants, the plugin manifest, the CLI's optional server-binary packages, and the server
 // version the Docker recipes install. Then run scripts/release/build.mjs, which updates the lock file.
 //
@@ -71,6 +71,11 @@ text(
   'packages/js/node/src/index.ts',
   /const PKG_VERSION = '[^']+';/,
   `const PKG_VERSION = '${v}';`,
+);
+text(
+  'packages/dotnet/Lanthra.AspNetCore/Lanthra.AspNetCore.csproj',
+  /<Version>[^<]+<\/Version>/,
+  `<Version>${v}</Version>`,
 );
 const semver = '\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?';
 for (const f of ['Dockerfile', 'deploy/.env.example'])

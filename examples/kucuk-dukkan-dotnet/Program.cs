@@ -4,32 +4,14 @@
 //   H2  adding a product that does not exist to the cart (InvalidOperationException from First)
 //   Y1  stock read with one query per product (N+1)
 using Microsoft.EntityFrameworkCore;
-using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Lanthra needs no package here: plain OpenTelemetry sends traces over OTLP (docs/06 §6).
-var lanthraEndpoint = Environment.GetEnvironmentVariable("LANTHRA_ENDPOINT") ?? "http://localhost:4400";
-builder.Services.AddOpenTelemetry()
-    .ConfigureResource(r => r
-        .AddService("kucuk-dukkan-dotnet")
-        .AddAttributes(new Dictionary<string, object>
-        {
-            ["lanthra.project"] = "kucuk-dukkan-dotnet",
-            // Where the sources live, so stack paths become repo-relative (docs/07 §6.1).
-            ["lanthra.app_root"] = builder.Environment.ContentRootPath,
-            ["lanthra.repo_root"] = RepoRoot(builder.Environment.ContentRootPath),
-        }))
-    .WithTracing(t => t
-        .AddAspNetCoreInstrumentation(o => o.RecordException = true)
-        .AddHttpClientInstrumentation()
-        .AddEntityFrameworkCoreInstrumentation()
-        .AddOtlpExporter(o =>
-        {
-            o.Endpoint = new Uri(lanthraEndpoint.TrimEnd('/') + "/v1/traces");
-            o.Protocol = OpenTelemetry.Exporter.OtlpExportProtocol.HttpProtobuf;
-        }));
+// LANTHRA_ENDPOINT points the app at another Lanthra server (default http://localhost:4400).
+builder.AddLanthra("kucuk-dukkan-dotnet");
+// Database queries come from a separate package, still in preview.
+builder.Services.AddOpenTelemetry().WithTracing(t => t.AddEntityFrameworkCoreInstrumentation());
 
 var dbPath = Path.Combine(builder.Environment.ContentRootPath, "shop.db");
 builder.Services.AddDbContext<Shop>(o => o.UseSqlite($"Data Source={dbPath}"));
@@ -109,15 +91,6 @@ app.MapPost("/api/cart", async (HttpRequest req, CartRequest body, Shop db) =>
 });
 
 app.Run();
-
-static string RepoRoot(string from)
-{
-    for (var d = new DirectoryInfo(from); d is not null; d = d.Parent)
-    {
-        if (Directory.Exists(Path.Combine(d.FullName, ".git"))) return d.FullName;
-    }
-    return from;
-}
 
 class Shop(DbContextOptions<Shop> o) : DbContext(o)
 {

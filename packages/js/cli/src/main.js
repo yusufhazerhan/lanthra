@@ -109,7 +109,9 @@ export async function main(argv) {
               ? '  2. Restart the app (npx expo start) so it loads Lanthra'
               : p.info.stack === 'node'
                 ? '  2. Restart your server with your start script'
-                : '  2. Restart your dev server so Next.js loads instrumentation',
+                : p.info.stack === 'dotnet'
+                  ? '  2. Do the steps above by hand, then restart your app (dotnet run)'
+                  : '  2. Restart your dev server so Next.js loads instrumentation',
             `  3. Open your app, click around, then open ${p.endpoint}`,
             '  4. Check everything:        npx lanthra doctor',
             'Changed your mind? npx lanthra init --undo',

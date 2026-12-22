@@ -21,6 +21,7 @@ real traffic. Server: Go. Packages: TypeScript. Panel: SvelteKit (static, embedd
 | `packages/js/next` | `@lanthra/next`: OpenTelemetry setup for Next.js + `<LanthraBrowser />` |
 | `packages/js/node` | `@lanthra/node`: plain Node.js servers (Express) |
 | `packages/js/cli` | `lanthra` command: `init`, `doctor`, `dev`, `hook`, `sourcemaps` |
+| `packages/dotnet` | `Lanthra.AspNetCore` (NuGet): `builder.AddLanthra()` for ASP.NET Core, and its tests |
 | `ui/` | Panel (SvelteKit 3, Svelte 5 runes, static adapter) |
 | `deploy/` | Recipes for running server mode: Docker with Caddy, Dokploy |
 | `plugin/` | Claude Code plugin (`/lanthra:setup`, `/lanthra:fix`) |
@@ -40,10 +41,11 @@ Run from the repository root unless noted.
 | Panel type check | `npm run check:ui` |
 | Go format, vet, test | `cd server && gofmt -l . && go vet ./... && go test ./...` |
 | Run the server | `cd server && go run ./cmd/lanthra` (panel, API and MCP at http://localhost:4400; run `npm run build:ui` first for the panel) |
+| .NET package tests (needs the .NET 11 SDK and the .NET 10 runtime) | `npm run test:dotnet` |
 | Licence audit | `npm run licenses` |
-| Everything CI runs | `npm run verify` |
+| Everything CI runs, except the .NET package | `npm run verify` |
 
-A change is not done until `npm run verify` passes.
+A change is not done until `npm run verify` passes; for `packages/dotnet`, `npm run test:dotnet` too.
 
 ## Code standards
 
