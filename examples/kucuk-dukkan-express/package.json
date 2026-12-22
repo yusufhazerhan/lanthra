@@ -10,8 +10,8 @@
     "start": "node --import @lanthra/node/register server.js"
   },
   "dependencies": {
-    "@lanthra/browser": "0.1.2",
-    "@lanthra/node": "0.1.2",
+    "@lanthra/browser": "0.1.3",
+    "@lanthra/node": "0.1.3",
     "express": "5.1.0",
     "pg": "8.16.3"
   }

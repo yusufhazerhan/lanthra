@@ -80,7 +80,7 @@ token itself is never written to a file.
   their own app, group projects in **Settings → Workspaces** and add people to them. From the first
   workspace on, people who are not server admins see only the projects of their own workspaces.
 
-Both need a server version newer than 0.1.2.
+Both need server version 0.1.3 or newer.
 
 ## Operations
 

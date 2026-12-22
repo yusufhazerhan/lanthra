@@ -1,6 +1,6 @@
 {
   "name": "lanthra",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Lanthra command line: init, doctor, dev.",
   "license": "Apache-2.0",
   "type": "module",
@@ -21,11 +21,11 @@
     "test": "node --test \"src/*.test.js\""
   },
   "optionalDependencies": {
-    "@lanthra/server-linux-x64": "0.1.2",
-    "@lanthra/server-linux-arm64": "0.1.2",
-    "@lanthra/server-darwin-x64": "0.1.2",
-    "@lanthra/server-darwin-arm64": "0.1.2",
-    "@lanthra/server-win32-x64": "0.1.2"
+    "@lanthra/server-linux-x64": "0.1.3",
+    "@lanthra/server-linux-arm64": "0.1.3",
+    "@lanthra/server-darwin-x64": "0.1.3",
+    "@lanthra/server-darwin-arm64": "0.1.3",
+    "@lanthra/server-win32-x64": "0.1.3"
   },
   "repository": {
     "type": "git",

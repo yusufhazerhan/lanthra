@@ -1,11 +1,11 @@
 {
   "name": "@lanthra/next",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Next.js package for Lanthra: a thin layer over OpenTelemetry; Supabase calls show up as data steps.",
   "license": "Apache-2.0",
   "type": "module",
   "dependencies": {
-    "@lanthra/browser": "0.1.2"
+    "@lanthra/browser": "0.1.3"
   },
   "exports": {
     ".": {

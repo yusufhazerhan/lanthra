@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.3
 
 **Server mode: workspaces**
 - Group projects into workspaces and choose who sees them, with a role per workspace (Settings →

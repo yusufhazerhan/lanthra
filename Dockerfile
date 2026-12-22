@@ -4,7 +4,7 @@
 #   docker run -d --name lanthra -p 127.0.0.1:4400:4400 -p 127.0.0.1:4318:4318 -v lanthra-data:/data lanthra
 FROM --platform=$BUILDPLATFORM node:22-slim AS fetch
 ARG TARGETARCH
-ARG LANTHRA_VERSION=0.1.2
+ARG LANTHRA_VERSION=0.1.3
 WORKDIR /x
 # Docker says amd64 where npm says x64.
 RUN arch=$([ "$TARGETARCH" = "amd64" ] && echo x64 || echo "$TARGETARCH") \
