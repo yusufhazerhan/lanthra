@@ -71,5 +71,7 @@ node scripts/release/build.mjs            # release/packages/*.tgz and the lock 
 node scripts/release/smoke.mjs            # installs and starts them here; CI does so on every system
 ```
 
-Publish those exact `.tgz` files, server packages first and `lanthra` last, before pushing the version
-commit: the lock file and the Docker recipes refer to the published packages.
+Publish those exact `.tgz` files with `npm publish <file> --access public --provenance=false`
+(provenance works only from GitHub Actions). Server packages go first; publish `lanthra` last, once npm
+shows the others. Merge to `main` after that: the lock file and the Docker recipes refer to the
+published packages. Until then, keep the version commit on a `release-*` branch, where CI also runs.
