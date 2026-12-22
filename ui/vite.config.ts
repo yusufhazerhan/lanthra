@@ -1,6 +1,7 @@
 import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vite';
+import { version } from '../packages/js/cli/package.json' with { type: 'json' };
 
 export default defineConfig({
   plugins: [
@@ -8,6 +9,8 @@ export default defineConfig({
       // Single-page app: the Go server serves index.html for every screen path.
       adapter: adapter({ pages: 'build', assets: 'build', fallback: 'index.html', strict: false }),
       alias: { $lib: 'src/lib' },
+      // The release version, not the build time: the same source gives the same files everywhere.
+      version: { name: version },
     }),
   ],
   server: {
