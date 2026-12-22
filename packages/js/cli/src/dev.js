@@ -1,7 +1,7 @@
 // lanthra dev (F11.7): starts the local server for this project. The server is a Go binary shipped in
 // a per-platform npm package (F0.17), so no Docker is needed.
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { accessSync, chmodSync, constants, existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -30,6 +30,19 @@ export function findServer(dir) {
   });
   const hit = which.status === 0 ? which.stdout.split(/\r?\n/)[0]?.trim() : '';
   return hit || undefined;
+}
+
+/** npm installs a plain file without run permission on Linux and macOS (0.1.0 shipped that way). */
+export function makeRunnable(bin) {
+  try {
+    accessSync(bin, constants.X_OK);
+  } catch {
+    try {
+      chmodSync(bin, 0o755);
+    } catch {
+      /* not our file: starting it reports the problem */
+    }
+  }
 }
 
 async function alive(endpoint) {
@@ -77,7 +90,20 @@ export async function dev(dir, opts = {}) {
     `Starting Lanthra for "${env.LANTHRA_PROJECT}". Panel: ${endpoint}  (Ctrl+C to stop)`,
   );
   if (detect(dir).stack === 'expo') console.log(PHONE_NOTE);
-  const child = spawn(bin, [], { stdio: 'inherit', env });
+  makeRunnable(bin);
+  const failed = (e) => {
+    console.error(`The Lanthra server could not start (${e.code ?? e.message}): ${bin}`);
+    return 1;
+  };
+  let child;
+  try {
+    child = spawn(bin, [], { stdio: 'inherit', env });
+  } catch (e) {
+    return failed(e); // Windows reports a broken file here, the others through 'error'
+  }
   for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => child.kill(sig));
-  return await new Promise((res) => child.on('exit', (code, sig) => res(sig ? 1 : (code ?? 0))));
+  return await new Promise((res) => {
+    child.on('error', (e) => res(failed(e)));
+    child.on('exit', (code, sig) => res(sig ? 1 : (code ?? 0)));
+  });
 }
