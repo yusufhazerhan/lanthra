@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The Claude Code plugin has an icon.
+
 ## 0.1.3
 
 **Server mode: workspaces**
