@@ -1,4 +1,4 @@
-# Küçük Dükkân (Express)
+# Little Shop (Express)
 
 The example shop on Express 5 + Postgres with a plain-JavaScript page, for testing `@lanthra/node`.
 It uses the same local Supabase database as `../kucuk-dukkan-next` (run `supabase start` there).

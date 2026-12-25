@@ -25,7 +25,7 @@ real traffic. Server: Go. Packages: TypeScript. Panel: SvelteKit (static, embedd
 | `ui/` | Panel (SvelteKit 3, Svelte 5 runes, static adapter) |
 | `deploy/` | Recipes for running server mode: Docker with Caddy, Dokploy |
 | `plugin/` | Claude Code plugin (`/lanthra:setup`, `/lanthra:fix`) |
-| `examples/` | Küçük Dükkân example apps with switchable, known bugs (the test bed) |
+| `examples/` | Little Shop example apps with switchable, known bugs (the test bed) |
 
 ## Commands
 

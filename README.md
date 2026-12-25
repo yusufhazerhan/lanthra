@@ -68,7 +68,7 @@ is the easier path.
 
 ### Try it without your own app
 
-The repository has a small shop, Küçük Dükkân (Turkish for "little shop"), with known bugs you can
+The repository has an example app, Little Shop, with known bugs you can
 switch on:
 
 | Example | You need |
@@ -151,7 +151,7 @@ recipes and the examples are in this repository under Apache-2.0.
 | `ui/` | The panel (SvelteKit), embedded in the server |
 | `deploy/` | Server mode with automatic HTTPS (Docker + Caddy, or Dokploy) |
 | `plugin/` | Claude Code plugin |
-| `examples/` | Küçük Dükkân example apps with switchable, known bugs |
+| `examples/` | Little Shop example apps with switchable, known bugs |
 
 Contributing: [CONTRIBUTING.md](CONTRIBUTING.md) · Conduct: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) ·
 Security: [SECURITY.md](SECURITY.md) · Privacy: [PRIVACY.md](PRIVACY.md) ·

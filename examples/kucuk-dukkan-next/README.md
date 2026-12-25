@@ -1,7 +1,6 @@
-# Küçük Dükkân (Next.js + Supabase)
+# Little Shop (Next.js + Supabase)
 
-A small shop ("Küçük Dükkân" is Turkish for "little shop") with known bugs you can switch on, for
-trying Lanthra and testing `@lanthra/next`.
+A small shop with known bugs you can switch on, for trying Lanthra and testing `@lanthra/next`.
 
 Lanthra is already set up here: `instrumentation.ts` records the server side and
 `<LanthraBrowser />` in `app/layout.tsx` records the browser.

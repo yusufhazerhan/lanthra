@@ -8,6 +8,8 @@
 - [Privacy policy](PRIVACY.md): what Lanthra records, how long it keeps it and where it goes.
 - The `@lanthra/browser` README now says that it keeps a random session id in `sessionStorage`; it used to
   say it reads no storage at all.
+- The example shop is now called Little Shop on every screen. Its folders and project ids keep their
+  old name (`kucuk-dukkan-…`).
 
 ## 0.1.3
 

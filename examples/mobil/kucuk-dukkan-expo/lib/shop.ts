@@ -1,4 +1,4 @@
-// The Küçük Dükkân API (../../kucuk-dukkan-next) and the mobile bug switches (docs/16).
+// The Little Shop API (../../kucuk-dukkan-next) and the mobile bug switches (docs/16).
 //
 // M1: the product screen reads the price from the wrong field and crashes (TypeError).
 // M2: "Add to cart" calls the wrong address; the request fails and the rejection is not caught.

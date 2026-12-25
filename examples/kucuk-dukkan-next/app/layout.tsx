@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Küçük Dükkân',
+  title: 'Little Shop',
   description: 'Lanthra example app (Next.js + Supabase)',
 };
 
@@ -15,7 +15,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <header className="top">
           <Link href="/" className="logo">
-            Küçük Dükkân
+            Little Shop
           </Link>
           <nav>
             <Link href="/">Products</Link>

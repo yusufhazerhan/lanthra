@@ -1,4 +1,4 @@
-# Küçük Dükkân (.NET)
+# Little Shop (.NET)
 
 The example shop on ASP.NET Core (.NET 10 and .NET 11, Minimal API, EF Core with SQLite) with the
 same plain-JavaScript page as the Express example. It needs no Docker and no database server: the

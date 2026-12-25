@@ -1,4 +1,4 @@
-// Küçük Dükkân on ASP.NET Core: the same shop as the Node examples, for .NET back ends.
+// Little Shop on ASP.NET Core: the same shop as the Node examples, for .NET back ends.
 // Switches (KD_SWITCHES or POST /api/switches) turn on known problems:
 //   H1  reading the description of a product that has none (NullReferenceException)
 //   H2  adding a product that does not exist to the cart (InvalidOperationException from First)

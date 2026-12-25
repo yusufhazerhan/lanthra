@@ -2,7 +2,7 @@
   "name": "kucuk-dukkan-express",
   "version": "0.0.0",
   "private": true,
-  "description": "Küçük Dükkân example app: Express 5 + Postgres + plain browser JS (F10.A7).",
+  "description": "Little Shop example app: Express 5 + Postgres + plain browser JS (F10.A7).",
   "license": "Apache-2.0",
   "type": "module",
   "scripts": {

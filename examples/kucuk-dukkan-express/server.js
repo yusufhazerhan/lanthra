@@ -1,4 +1,4 @@
-// Küçük Dükkân on Express 5 (F10.A7): the same shop as the Next.js example, for plain Node servers.
+// Little Shop on Express 5 (F10.A7): the same shop as the Next.js example, for plain Node servers.
 // Switches (KD_SWITCHES or POST /api/switches) turn on known problems:
 //   H1  reading a field of a product that has none (TypeError)
 //   H2  adding to the cart without a product id (unhandled promise rejection)
@@ -86,4 +86,4 @@ app.use((err, _req, res, _next) => {
 });
 
 const port = Number(process.env.PORT ?? 3100);
-app.listen(port, '127.0.0.1', () => console.log(`Küçük Dükkân (Express) http://localhost:${port}`));
+app.listen(port, '127.0.0.1', () => console.log(`Little Shop (Express) http://localhost:${port}`));

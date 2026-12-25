@@ -10,7 +10,7 @@ export default function RootLayout() {
       ingestKey={process.env.EXPO_PUBLIC_LANTHRA_KEY}
     >
       <LanthraExpoRouter />
-      <Stack screenOptions={{ headerTitle: 'Küçük Dükkân' }} />
+      <Stack screenOptions={{ headerTitle: 'Little Shop' }} />
     </LanthraProvider>
   );
 }

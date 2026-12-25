@@ -2,7 +2,7 @@
   "name": "kucuk-dukkan-next",
   "version": "0.0.0",
   "private": true,
-  "description": "Küçük Dükkân example app: Next.js + Supabase",
+  "description": "Little Shop example app: Next.js + Supabase",
   "license": "Apache-2.0",
   "scripts": {
     "dev": "next dev --port 3000",

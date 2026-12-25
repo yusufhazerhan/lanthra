@@ -1,4 +1,4 @@
--- Küçük Dükkân starting data. Test data only; no real people or products.
+-- Little Shop starting data. Test data only; no real people or products.
 -- Test users (for this local example app only; e-mail / password):
 --   deniz@kucukdukkan.test / Rh5mebvkJZLz
 --   emre@kucukdukkan.test / pkBqd76k_yib

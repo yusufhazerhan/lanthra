@@ -1,4 +1,4 @@
-# Küçük Dükkân (Expo)
+# Little Shop (Expo)
 
 The example shop as a phone app (Expo Router), for testing `@lanthra/react-native`. It calls the
 API of `../../kucuk-dukkan-next`, so one tap on the phone, the server request it causes and the

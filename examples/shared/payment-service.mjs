@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-// Fake payment service shared by the Küçük Dükkân examples (docs/16).
+// Fake payment service shared by the Little Shop examples (docs/16).
 //
 // POST /payment?scenario=normal|H3|H10|H11|Y3
 //   body: { total, order, notify_url }
