@@ -6,6 +6,8 @@
   sends and downloads.
 - `/lanthra:setup` runs the exact `lanthra` version the plugin was released with, not the latest one.
 - [Privacy policy](PRIVACY.md): what Lanthra records, how long it keeps it and where it goes.
+- The `@lanthra/browser` README now says that it keeps a random session id in `sessionStorage`; it used to
+  say it reads no storage at all.
 
 ## 0.1.3
 
