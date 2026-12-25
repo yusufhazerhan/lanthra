@@ -154,7 +154,7 @@ recipes and the examples are in this repository under Apache-2.0.
 | `examples/` | Küçük Dükkân example apps with switchable, known bugs |
 
 Contributing: [CONTRIBUTING.md](CONTRIBUTING.md) · Conduct: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) ·
-Security: [SECURITY.md](SECURITY.md) ·
+Security: [SECURITY.md](SECURITY.md) · Privacy: [PRIVACY.md](PRIVACY.md) ·
 Agent and coding standards: [AGENTS.md](AGENTS.md)
 
 ## License

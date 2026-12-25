@@ -5,6 +5,11 @@
   "author": {
     "name": "Lanthra"
   },
+  "homepage": "https://github.com/yusufhazerhan/lanthra",
+  "repository": "https://github.com/yusufhazerhan/lanthra",
+  "documentationUrl": "https://github.com/yusufhazerhan/lanthra#readme",
+  "supportUrl": "https://github.com/yusufhazerhan/lanthra/issues",
+  "privacyPolicyUrl": "https://github.com/yusufhazerhan/lanthra/blob/main/PRIVACY.md",
   "license": "Apache-2.0",
   "keywords": ["debugging", "observability", "nextjs", "supabase", "opentelemetry"]
 }
