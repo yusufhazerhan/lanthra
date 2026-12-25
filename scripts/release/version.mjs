@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Sets one version everywhere a release needs it (CONTRIBUTING.md "Versioning"): the five npm
 // packages and their dependencies on each other, the NuGet package, the CLI's pinned versions, the packages' own
-// version constants, the plugin manifest, the CLI's optional server-binary packages, and the server
+// version constants, the plugin manifest and its setup skill, the CLI's optional server-binary packages, and the server
 // version the Docker recipes install. Then run scripts/release/build.mjs, which updates the lock file.
 //
 //   node scripts/release/version.mjs 0.1.0
@@ -57,6 +57,7 @@ for (const ex of ['kucuk-dukkan-next', 'kucuk-dukkan-express']) {
   json(`examples/${ex}/package.json`, (j) => internal(j.dependencies));
 }
 text('plugin/.claude-plugin/plugin.json', /"version": "[^"]+"/, `"version": "${v}"`);
+text('plugin/skills/setup/SKILL.md', /\blanthra@[^\s`]+/g, `lanthra@${v}`);
 text(
   'packages/js/cli/src/pins.js',
   /export const LANTHRA_VERSION = '[^']+';/,

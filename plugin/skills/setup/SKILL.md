@@ -16,7 +16,7 @@ servers (Express, Fastify, Koa, NestJS, Hono) and React Native apps with Expo.
 1. **See the plan.** In the project folder run:
 
    ```
-   npx lanthra@latest init
+   npx lanthra@0.1.3 init
    ```
 
    It changes nothing; it prints every file it would touch and the packages it would install. If it
@@ -25,7 +25,7 @@ servers (Express, Fastify, Koa, NestJS, Hono) and React Native apps with Expo.
 2. **Apply it.** The user asked for Lanthra, so apply the plan:
 
    ```
-   npx lanthra@latest init --yes
+   npx lanthra@0.1.3 init --yes
    ```
 
    Tell the user in one line what changed (for example: "Added Lanthra to instrumentation.ts and

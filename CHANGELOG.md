@@ -4,6 +4,7 @@
 
 - The Claude Code plugin has an icon, links to its documentation and support, and a list of what it runs,
   sends and downloads.
+- `/lanthra:setup` runs the exact `lanthra` version the plugin was released with, not the latest one.
 - [Privacy policy](PRIVACY.md): what Lanthra records, how long it keeps it and where it goes.
 
 ## 0.1.3
