@@ -32,7 +32,7 @@ export type LanthraNextOptions = {
   release?: string;
 };
 
-const PKG_VERSION = '0.1.3';
+const PKG_VERSION = '0.1.4';
 
 /** Parses a sampling rate; anything outside (0, 1) means "keep everything". */
 export function sampleRate(v: unknown): number {

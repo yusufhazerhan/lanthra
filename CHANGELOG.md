@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.4
 
 - The Claude Code plugin has an icon, links to its documentation and support, and a list of what it runs,
   sends and downloads.

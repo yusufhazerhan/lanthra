@@ -2,7 +2,7 @@
 // OpenTelemetry releases do not satisfy (F2), so the whole set is pinned
 // and moves together. `lanthra doctor` compares installed versions against this table.
 
-export const LANTHRA_VERSION = '0.1.3';
+export const LANTHRA_VERSION = '0.1.4';
 
 /** Runtime dependencies for a Next.js app. Exact versions; order is install order. */
 export const NEXT_DEPS = {

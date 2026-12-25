@@ -36,7 +36,7 @@ export type LanthraNodeOptions = {
   release?: string;
 };
 
-const PKG_VERSION = '0.1.3';
+const PKG_VERSION = '0.1.4';
 const TRACER = 'lanthra';
 
 /** lanthra.config.json, written by `lanthra init`: the project name and server the agent uses. */

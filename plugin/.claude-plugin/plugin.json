@@ -1,6 +1,6 @@
 {
   "name": "lanthra",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "See what broke in your app in plain words, hand the fix to Claude, and check it worked.",
   "author": {
     "name": "Lanthra"

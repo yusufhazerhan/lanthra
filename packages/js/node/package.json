@@ -1,6 +1,6 @@
 {
   "name": "@lanthra/node",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "Lanthra for Node.js servers (Express, http, Postgres, fetch): see what broke, fix it with your agent.",
   "license": "Apache-2.0",
   "type": "module",
